@@ -1,16 +1,19 @@
-/* eslint-disable quotes */
 import { TEthnic, TCell, TNation } from 'src/types/global';
 import { isLandCell } from './borders';
 
 type TLabelMode = 'nation' | 'ethnic';
 
-export function drawUrbanHierarchy(context: CanvasRenderingContext2D, cells: TCell[]) {
+export function drawUrbanHierarchy(
+  context: CanvasRenderingContext2D,
+  cells: TCell[],
+  detailScale = 1
+) {
   for (const cell of cells) {
     if (!cell.isEconomicHub && !cell.isCapital) continue;
 
     if (cell.isEconomicHub) {
       context.beginPath();
-      context.arc(cell.site[0], cell.site[1], 3.1, 0, Math.PI * 2);
+      context.arc(cell.site[0], cell.site[1], 3.1 * detailScale, 0, Math.PI * 2);
       context.fillStyle = '#111827';
       context.globalAlpha = 0.92;
       context.fill();
@@ -20,8 +23,8 @@ export function drawUrbanHierarchy(context: CanvasRenderingContext2D, cells: TCe
     if (cell.isCapital) {
       const [x, y] = cell.site;
       const spikes = 5;
-      const outerRadius = 4;
-      const innerRadius = 1.6;
+      const outerRadius = 4 * detailScale;
+      const innerRadius = 1.6 * detailScale;
       let rotation = (Math.PI / 2) * 3;
 
       context.beginPath();
@@ -35,7 +38,7 @@ export function drawUrbanHierarchy(context: CanvasRenderingContext2D, cells: TCe
       context.closePath();
       context.fillStyle = '#fde047';
       context.strokeStyle = '#713f12';
-      context.lineWidth = 1.2;
+      context.lineWidth = 1.2 * detailScale;
       context.globalAlpha = 0.97;
       context.fill();
       context.stroke();
@@ -49,7 +52,8 @@ export function drawLogisticsRoute(
   cells: TCell[],
   routeCellIds: number[],
   startCellId: number | null,
-  goalCellId: number | null
+  goalCellId: number | null,
+  detailScale = 1
 ) {
   if (routeCellIds.length > 1) {
     context.beginPath();
@@ -65,7 +69,7 @@ export function drawLogisticsRoute(
     const last = cells[routeCellIds[routeCellIds.length - 1]];
     context.lineTo(last.site[0], last.site[1]);
     context.strokeStyle = '#f59e0b';
-    context.lineWidth = 3;
+    context.lineWidth = 3 * detailScale;
     context.globalAlpha = 0.95;
     context.shadowColor = '#facc15';
     context.shadowBlur = 5;
@@ -78,7 +82,7 @@ export function drawLogisticsRoute(
   if (startCellId !== null && cells[startCellId]) {
     const startCell = cells[startCellId];
     context.beginPath();
-    context.arc(startCell.site[0], startCell.site[1], 5.2, 0, Math.PI * 2);
+    context.arc(startCell.site[0], startCell.site[1], 5.2 * detailScale, 0, Math.PI * 2);
     context.fillStyle = '#22c55e';
     context.globalAlpha = 0.95;
     context.fill();
@@ -88,7 +92,7 @@ export function drawLogisticsRoute(
   if (goalCellId !== null && cells[goalCellId]) {
     const goalCell = cells[goalCellId];
     context.beginPath();
-    context.arc(goalCell.site[0], goalCell.site[1], 5.2, 0, Math.PI * 2);
+    context.arc(goalCell.site[0], goalCell.site[1], 5.2 * detailScale, 0, Math.PI * 2);
     context.fillStyle = '#ef4444';
     context.globalAlpha = 0.95;
     context.fill();
@@ -101,7 +105,8 @@ export function drawRegionNames(
   cells: TCell[],
   nations: TNation[],
   ethnics: TEthnic[],
-  mode: TLabelMode
+  mode: TLabelMode,
+  detailScale = 1
 ) {
   const regions = mode === 'nation' ? nations : ethnics;
   const idKey = mode === 'nation' ? 'nationId' : 'ethnicId';
@@ -123,8 +128,9 @@ export function drawRegionNames(
 
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.font = "600 11px 'Trebuchet MS', 'Segoe UI', sans-serif";
-  context.lineWidth = 3.2;
+  context.font = `600 ${11 * detailScale}px 'Trebuchet MS', 'Segoe UI', sans-serif`;
+  context.lineWidth = 3.2 * detailScale;
+  context.lineJoin = 'round';
   context.strokeStyle = 'rgba(2, 6, 23, 0.82)';
   context.fillStyle = 'rgba(241, 245, 249, 0.95)';
 

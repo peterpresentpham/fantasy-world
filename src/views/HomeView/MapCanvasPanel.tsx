@@ -3,12 +3,15 @@
 import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 import GenerationProgress from 'src/components/GenerationProgress';
+import HistoryTimeline from 'src/components/HistoryTimeline';
 import MapLegend from 'src/components/MapLegend';
 import MapViewControls from 'src/components/MapViewControls';
 import WorldSummary from 'src/components/WorldSummary';
 import { useMapContext } from 'src/contexts/map.context';
 import useIsMobile from 'src/hooks/useIsMobile';
 import useMapViewport from 'src/hooks/useMapViewport';
+import { useDailyStore } from 'src/store/dailyStore';
+import { useHistoryStore } from 'src/store/historyStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { useTerrainEditorStore } from 'src/store/terrainEditorStore';
 import MapCanvasStage from './MapCanvasStage';
@@ -23,6 +26,8 @@ export default function MapCanvasPanel() {
   const painting = useTerrainEditorStore((s) => s.editMode && s.selectedLandform !== null);
   const { mesh, isGenerating } = useMapContext();
   const show2D = !isThree;
+  const isPlayingDaily = useDailyStore((s) => s.world !== null);
+  const historyOpen = useHistoryStore((s) => s.open);
   const isMobile = useIsMobile();
   // On a phone the frame fills the screen and the map covers it; elsewhere the frame is the map.
   const fillScreen = show2D && isMobile;
@@ -49,8 +54,9 @@ export default function MapCanvasPanel() {
         {show2D && <MapCanvasStage pan={pan} />}
         {isThree && <ThreeMapView />}
         {show2D && <MapViewControls />}
-        {show2D && <MapLegend />}
-        {show2D && <WorldSummary />}
+        {show2D && !historyOpen && !isPlayingDaily && <MapLegend />}
+        {show2D && !isPlayingDaily && <WorldSummary />}
+        {show2D && historyOpen && <HistoryTimeline />}
         {isGenerating && <GenerationProgress />}
       </div>
     </div>

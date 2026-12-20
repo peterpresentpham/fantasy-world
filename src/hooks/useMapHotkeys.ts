@@ -5,6 +5,7 @@ import { VIEW_PRESETS } from 'src/configs/map/viewPresets';
 import { isTypingTarget, resolveHotkey } from 'src/services/utils/hotkeys';
 import { generateRandomSeed } from 'src/services/utils/seed';
 import { applyViewPreset } from 'src/services/utils/viewPreset';
+import { useDailyStore } from 'src/store/dailyStore';
 import { useLogisticsGameStore } from 'src/store/logisticsGameStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { useUiStore } from 'src/store/uiStore';
@@ -18,6 +19,9 @@ export default function useMapHotkeys() {
       if (document.querySelector('[role="dialog"]')) return;
       const action = resolveHotkey(event);
       if (!action) return;
+
+      // Only moving around makes sense in the daily challenge
+      if (useDailyStore.getState().world && !action.type.startsWith('zoom')) return;
 
       const explorer = useMapExplorerStore.getState();
       const viewport = useViewportStore.getState();

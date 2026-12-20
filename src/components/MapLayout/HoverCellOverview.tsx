@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMapContext } from 'src/contexts/map.context';
 import { describeCell } from 'src/services/rendering/descriptors/describeCell';
 import { clamp } from 'src/services/utils/math';
+import { useDailyStore } from 'src/store/dailyStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 
 const PANEL_OFFSET = 16;
@@ -19,6 +20,8 @@ export default function HoverCellOverview() {
   const hoverIndex = useMapExplorerStore((s) => s.hoverIndex);
   const point = useMapExplorerStore((s) => s.hoverClientPoint);
   const cellDataEnabled = useMapExplorerStore((s) => s.displaySettings.cellData);
+  // A cell's facts would give the daily games away
+  const isPlayingDaily = useDailyStore((s) => s.world !== null);
   const { mesh, paintVersion } = useMapContext();
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [delayedIndex, setDelayedIndex] = useState<number | null>(null);
@@ -53,12 +56,12 @@ export default function HoverCellOverview() {
   }, [hoverIndex]);
 
   const { cell, description } = useMemo(() => {
-    const next = delayedIndex !== null ? mesh.cells[delayedIndex] : null;
+    const next = delayedIndex !== null && !isPlayingDaily ? mesh.cells[delayedIndex] : null;
     if (next) return { cell: next, description: describeCell(next) };
     return { cell: undefined, description: undefined };
     // `paintVersion`: cells are mutated in place while painting, so re-describe on each stroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [delayedIndex, mesh, paintVersion]);
+  }, [delayedIndex, isPlayingDaily, mesh, paintVersion]);
 
   const compactRows = useMemo<TRow[]>(
     () =>

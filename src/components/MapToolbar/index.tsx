@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useRef } from 'react';
 import AdvancedSettings from 'src/components/AdvancedSettings';
+import DailyChallenge from 'src/components/DailyChallenge';
 import { Button } from 'src/components/ui/button';
 import useDragPosition from 'src/hooks/useDragPosition';
 import useApplyTheme from 'src/hooks/useApplyTheme';
@@ -18,8 +19,12 @@ import useIsMobile from 'src/hooks/useIsMobile';
 import useMapHotkeys from 'src/hooks/useMapHotkeys';
 import useWorldUrlSync from 'src/hooks/useWorldUrlSync';
 import { cn } from 'src/lib/utils';
+import { useDailyStore } from 'src/store/dailyStore';
 import { useUiStore } from 'src/store/uiStore';
+import DailyButton from './DailyButton';
+import HistoryButton from './HistoryButton';
 import LayerQuickToggles from './LayerQuickToggles';
+import MapStyleToggle from './MapStyleToggle';
 import MobileToolbar from './MobileToolbar';
 import RouteButton from './RouteButton';
 import SampleWorldsSelect from './SampleWorldsSelect';
@@ -44,8 +49,10 @@ export default function MapToolbar() {
   const setCollapsed = useUiStore((s) => s.setToolbarCollapsed);
   const position = useUiStore((s) => s.toolbarPosition);
   const setPosition = useUiStore((s) => s.setToolbarPosition);
+  const isPlayingDaily = useDailyStore((s) => s.world !== null);
   const dragHandlers = useDragPosition({ elementRef: rootRef, position, onChange: setPosition });
   if (!mounted) return null;
+  if (isPlayingDaily) return <DailyChallenge />;
   if (isMobile) return <MobileToolbar />;
 
   const advancedOpen = configOpen && !collapsed;
@@ -78,6 +85,8 @@ export default function MapToolbar() {
             <LayerQuickToggles />
             <ViewModeSwitch />
             <RouteButton />
+            <HistoryButton />
+            <DailyButton />
             <Button
               type="button"
               variant="secondary"
@@ -104,6 +113,7 @@ export default function MapToolbar() {
         )}
 
         {!collapsed && <ShareButtons />}
+        {!collapsed && <MapStyleToggle />}
         {!collapsed && <ThemeToggle />}
 
         <Button

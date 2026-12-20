@@ -36,8 +36,9 @@ Found by reading the code and comparing it with Red Blob Games' polygon map gene
 - `runMapGeneration.test.ts` snapshots were re-baselined after stages B, C and D; re-baseline again (`vitest -u`) after any generation change.
 - Performance: `selectNationSeeds` rescans land cells per seed; `renderLandCells` makes several passes over the cells.
 - A few `react-hooks/exhaustive-deps` suppressions remain.
-- UI phases not started: parchment theme and map frame (compass, fade-in, reduced motion), and mobile bottom sheets with a mobile toolbar.
-- Large hooks (`useNationMiniMap`, `useEthnicMiniMap`, `useThreeMap`) could move their pure computation into `services/`.
+- Daily challenge: the same seed gave identical worlds in Chromium and WebKit (5 worlds compared cell by cell); Firefox has not been compared.
+- The SVG export and the isometric view do not have the hand-drawn style.
+- Large hooks (`useNationMiniMap`, `useEthnicMiniMap`) could move their pure computation into `services/`.
 
 ## Working rules
 

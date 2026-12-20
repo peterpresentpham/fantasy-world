@@ -2,7 +2,7 @@
 
 import { DEFAULT_CONFIG } from 'src/configs/map/common';
 import { generateRandomSeed } from 'src/services/utils/seed';
-import { parseWorldParams } from 'src/services/utils/worldUrl';
+import { parseWorldParams, TWorldParams } from 'src/services/utils/worldUrl';
 import { TClimateControl, TDisplaySettings, TTopography } from 'src/types/global';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -22,8 +22,11 @@ interface TMapExplorerState {
 
 type TMapExplorerActions = {
   setSeed: (seed: string) => void;
-  /** Switch to a whole world at once, so only one map is generated. */
-  applyWorld: (world: Pick<TMapExplorerState, 'seed' | 'topography'>) => void;
+  /**
+   * Switch to a whole world at once, so only one map is generated. Settings the caller leaves out
+   * go back to their defaults, so the same world comes out whatever was saved before.
+   */
+  applyWorld: (world: Pick<TWorldParams, 'seed'> & Partial<TWorldParams>) => void;
   setCellCount: (cellCount: number) => void;
   setSeaLevel: (seaLevel: number) => void;
   setTopography: (topography: TTopography) => void;
@@ -69,13 +72,21 @@ export const useMapExplorerStore = create<TMapExplorerStore>()(
       setSeed(seed: string) {
         set({ seed, hoverIndex: null });
       },
-      applyWorld({ seed, topography }) {
+      applyWorld({
+        seed,
+        topography = DEFAULT_CONFIG.topography,
+        seaLevel = DEFAULT_CONFIG.seaLevel,
+        nationCount = DEFAULT_CONFIG.nationCount,
+        cellCount = DEFAULT_CONFIG.cellCount,
+        climateControl = DEFAULT_CONFIG.climateControl,
+      }) {
         set({
           seed,
           topography,
-          seaLevel: DEFAULT_CONFIG.seaLevel,
-          nationCount: DEFAULT_CONFIG.nationCount,
-          cellCount: DEFAULT_CONFIG.cellCount,
+          seaLevel,
+          nationCount,
+          cellCount,
+          climateControl,
           hoverIndex: null,
         });
       },
@@ -180,11 +191,7 @@ function applyInitialWorld() {
   const store = useMapExplorerStore.getState();
   const shared = parseWorldParams(window.location.search);
   if (shared.seed) {
-    store.setSeed(shared.seed);
-    if (shared.topography) store.setTopography(shared.topography);
-    if (shared.seaLevel !== undefined) store.setSeaLevel(shared.seaLevel);
-    if (shared.nationCount !== undefined) store.setNationCount(shared.nationCount);
-    if (shared.cellCount !== undefined) store.setCellCount(shared.cellCount);
+    store.applyWorld({ ...shared, seed: shared.seed });
     return;
   }
   if (isFirstVisit()) store.setSeed(generateRandomSeed());

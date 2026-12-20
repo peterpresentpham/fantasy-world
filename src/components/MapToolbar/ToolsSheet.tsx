@@ -7,6 +7,9 @@ import { Button } from 'src/components/ui/button';
 import useFocusNation from 'src/hooks/useFocusNation';
 import useWorldSummary from 'src/hooks/useWorldSummary';
 import { useUiStore } from 'src/store/uiStore';
+import DailyButton from './DailyButton';
+import HistoryButton from './HistoryButton';
+import MapStyleToggle from './MapStyleToggle';
 import RouteButton from './RouteButton';
 import SampleWorldsSelect from './SampleWorldsSelect';
 import ShareButtons from './ShareButtons';
@@ -53,6 +56,8 @@ export default function ToolsSheet() {
         <ViewModeSwitch />
         <div className="flex flex-wrap items-center gap-2">
           <RouteButton />
+          <HistoryButton />
+          <DailyButton />
           <Button
             type="button"
             variant="secondary"
@@ -64,6 +69,7 @@ export default function ToolsSheet() {
             <Pencil />
           </Button>
           <ShareButtons />
+          <MapStyleToggle />
           <ThemeToggle />
           <Button
             type="button"

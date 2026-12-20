@@ -140,3 +140,10 @@ The development process is structured into sequential phases. Each layer builds 
 - Once the user has approved a run: after changing generation code, run `npm test`, and `npm run test:full` for large changes; after changing UI, run `npm run test:e2e`.
 - Write or update tests freely, but do not execute them.
 - Reports are written to `test-reports/` (gitignored).
+
+# Commit Rules
+
+When the user asks for a commit and says nothing else about it:
+
+- Stage **all** changes and put them in **one single commit**.
+- Keep the commit message short: a brief subject line, and a body of only 2 or 3 short sentences.
