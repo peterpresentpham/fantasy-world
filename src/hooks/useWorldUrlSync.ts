@@ -14,6 +14,7 @@ export default function useWorldUrlSync() {
       seaLevel: s.seaLevel,
       nationCount: s.nationCount,
       cellCount: s.cellCount,
+      climateControl: s.climateControl,
     }))
   );
 

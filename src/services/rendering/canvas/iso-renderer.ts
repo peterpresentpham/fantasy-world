@@ -1,7 +1,6 @@
 /* eslint-disable quotes */
 'use client';
 
-import { NATION_COLORS } from 'src/configs/map/common';
 import { BIOME_CONFIG, LANDFORM_CONFIG } from 'src/configs/map/landform-biome';
 import { isLandCell } from 'src/services/rendering/canvas/borders';
 import {
@@ -13,6 +12,7 @@ import {
 } from 'src/services/rendering/canvas/heatmap';
 import { findSharedEdge, isoProjectCellPolygon } from 'src/services/rendering/canvas/isometric';
 import { drawPolygon } from 'src/services/rendering/canvas/shared';
+import { getNationColor } from 'src/services/utils';
 import { TCell, TCellStats, TDisplaySettings, TEthnic, TNation, TPoint } from 'src/types/global';
 
 type TGetPtFn = (px: number, py: number, elev: number) => TPoint;
@@ -148,9 +148,9 @@ export function renderIsoRegionFill(
     drawPolygon(ctx, isoPoly);
 
     if (isNationFill) {
-      ctx.fillStyle = NATION_COLORS[Math.abs(cell.nationId ?? 0) % NATION_COLORS.length];
+      ctx.fillStyle = getNationColor(cell.nationId);
     } else if (isEthnicFill) {
-      ctx.fillStyle = NATION_COLORS[Math.abs(cell.ethnicId ?? 0) % NATION_COLORS.length];
+      ctx.fillStyle = getNationColor(cell.ethnicId);
     }
     ctx.fill();
   }

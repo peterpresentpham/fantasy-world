@@ -15,14 +15,19 @@ import { DEFAULT_CONFIG } from 'src/configs/map/common';
 import { generateInWorker } from 'src/services/pipeline/generationClient';
 import { parseSnapshot } from 'src/services/pipeline/snapshot';
 import { paintCellTerrain } from 'src/services/terrain/paint';
+import { useDailyStore } from 'src/store/dailyStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { useGenerationStore } from 'src/store/generationStore';
+import { useLogisticsGameStore } from 'src/store/logisticsGameStore';
 import { useTerrainEditorStore } from 'src/store/terrainEditorStore';
 import { useShallow } from 'zustand/react/shallow';
 import { TDelaunayMesh, TExportSnapshot, TLandform, TTerrainOverride } from 'src/types/global';
 
 interface TMapContextType {
   mesh: TDelaunayMesh;
+  /** the seed `mesh` was made from; the one in the store runs ahead while generating */
+  worldSeed: string;
+  seaLevel: number;
   isGenerating: boolean;
   // Bumped on each terrain-paint stroke — cells are mutated in place during
   // painting (see paintTerrain), so `mesh`/`mesh.cells` keep the same
@@ -50,6 +55,8 @@ const mapContextDefault: TMapContextType = {
     rivers: [],
     delaunay: Delaunay.from([[0, 0]]),
   },
+  worldSeed: DEFAULT_CONFIG.seed,
+  seaLevel: DEFAULT_CONFIG.seaLevel,
   isGenerating: true,
   paintVersion: 0,
   importFromSnapshot: () => ({ ok: false, error: 'Map context not ready' }),
@@ -69,6 +76,8 @@ interface TProps {
 
 export default function MapProvider({ children }: TProps) {
   const generationIdRef = useRef(0);
+  // Which world the current mesh belongs to: cell ids mean nothing in another one
+  const worldKeyRef = useRef<string | null>(null);
   const originalElevationsRef = useRef<Map<number, number>>(new Map());
   // Tracks cells painted in the current session but not yet applied
   const activePaintsRef = useRef<Record<number, TTerrainOverride>>({});
@@ -78,16 +87,7 @@ export default function MapProvider({ children }: TProps) {
   // Bump on each paint stroke — see TMapContextType.paintVersion above
   const [paintVersion, setPaintVersion] = useState(0);
 
-  const {
-    seed,
-    cellCount,
-    seaLevel,
-    topography,
-    nationCount,
-    climateControl,
-    setCellCount,
-    setHoverIndex,
-  } = useMapExplorerStore(
+  const ownWorld = useMapExplorerStore(
     useShallow((s) => ({
       seed: s.seed,
       cellCount: s.cellCount,
@@ -95,10 +95,14 @@ export default function MapProvider({ children }: TProps) {
       topography: s.topography,
       nationCount: s.nationCount,
       climateControl: s.climateControl,
-      setCellCount: s.setCellCount,
-      setHoverIndex: s.setHoverIndex,
     }))
   );
+  const setCellCount = useMapExplorerStore((s) => s.setCellCount);
+  const setHoverIndex = useMapExplorerStore((s) => s.setHoverIndex);
+  // The world of the day only covers the player's own world; nothing of theirs is overwritten
+  const dailyWorld = useDailyStore((s) => s.world);
+  const { seed, cellCount, seaLevel, topography, nationCount, climateControl } =
+    dailyWorld ?? ownWorld;
 
   const { lockOverrides, clearLockedOverrides, lockedOverrides } = useTerrainEditorStore(
     useShallow((s) => ({
@@ -110,6 +114,7 @@ export default function MapProvider({ children }: TProps) {
 
   const setStage = useGenerationStore((s) => s.setStage);
   const [mesh, setMesh] = useState(mapContextDefault.mesh);
+  const [worldSeed, setWorldSeed] = useState(mapContextDefault.worldSeed);
   const [isGenerating, setIsGenerating] = useState(true);
 
   const importFromSnapshot = useCallback(
@@ -118,7 +123,10 @@ export default function MapProvider({ children }: TProps) {
       if (!result.ok) return result;
 
       generationIdRef.current += 1;
+      worldKeyRef.current = null;
+      useLogisticsGameStore.getState().resetRouteSelection();
       setMesh(result.mesh);
+      setWorldSeed(snapshot.config.seed);
       setIsGenerating(false);
       setHoverIndex(null);
       return { ok: true as const };
@@ -133,7 +141,9 @@ export default function MapProvider({ children }: TProps) {
     setStage('mesh');
 
     // Read locked overrides at generation time (not from closure)
-    const lockedOverrides = useTerrainEditorStore.getState().lockedOverrides;
+    const lockedOverrides = useDailyStore.getState().world
+      ? {}
+      : useTerrainEditorStore.getState().lockedOverrides;
 
     generateInWorker(
       {
@@ -159,7 +169,15 @@ export default function MapProvider({ children }: TProps) {
         activePaintsRef.current = {};
         setActivePaintCount(0);
 
+        // Before setMesh, so a route from the old world is never drawn on the new one
+        const worldKey = JSON.stringify([seed, cellCount, topography]);
+        const logistics = useLogisticsGameStore.getState();
+        if (worldKeyRef.current === worldKey) logistics.recalculateRoute(geopolitics);
+        else logistics.resetRouteSelection();
+        worldKeyRef.current = worldKey;
+
         setMesh(geopolitics);
+        setWorldSeed(seed);
         setIsGenerating(false);
       })
       .catch((error: unknown) => {
@@ -246,6 +264,8 @@ export default function MapProvider({ children }: TProps) {
   const contextData = useMemo<TMapContextType>(() => {
     return {
       mesh,
+      worldSeed,
+      seaLevel,
       isGenerating,
       paintVersion,
       importFromSnapshot,
@@ -258,6 +278,8 @@ export default function MapProvider({ children }: TProps) {
     };
   }, [
     mesh,
+    worldSeed,
+    seaLevel,
     isGenerating,
     paintVersion,
     importFromSnapshot,

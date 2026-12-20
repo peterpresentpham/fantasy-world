@@ -1,5 +1,6 @@
 'use client';
 
+import { TMapStyleId } from 'src/configs/map/mapStyles';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -44,6 +45,8 @@ type TUiState = {
   toolsOpen: boolean;
   /** colour theme of the interface */
   theme: TTheme;
+  /** how the flat map is drawn */
+  mapStyle: TMapStyleId;
   /** map legend expanded */
   legendOpen: boolean;
   /** world summary card expanded */
@@ -67,6 +70,7 @@ type TUiActions = {
   setToolsOpen: (open: boolean) => void;
   setSummaryOpen: (open: boolean) => void;
   setTheme: (theme: TTheme) => void;
+  setMapStyle: (mapStyle: TMapStyleId) => void;
 };
 
 export const useUiStore = create<TUiState & TUiActions>()(
@@ -84,10 +88,14 @@ export const useUiStore = create<TUiState & TUiActions>()(
       legendOpen: true,
       toolsOpen: false,
       theme: 'dark',
+      mapStyle: 'antique',
       summaryOpen: false,
       toolbarPosition: null,
       setTheme(theme) {
         set({ theme });
+      },
+      setMapStyle(mapStyle) {
+        set({ mapStyle });
       },
       setConfigOpen(configOpen) {
         set({ configOpen });
@@ -142,6 +150,7 @@ export const useUiStore = create<TUiState & TUiActions>()(
         legendOpen: state.legendOpen,
         summaryOpen: state.summaryOpen,
         theme: state.theme,
+        mapStyle: state.mapStyle,
         toolbarPosition: state.toolbarPosition,
       }),
       version: 3,
@@ -163,6 +172,8 @@ export const useUiStore = create<TUiState & TUiActions>()(
           legendOpen: stored?.legendOpen !== false,
           summaryOpen: stored?.summaryOpen === true,
           theme: stored?.theme === 'parchment' ? 'parchment' : 'dark',
+          // Anyone with saved state from before this setting keeps the look they know
+          mapStyle: !stored || stored.mapStyle === 'antique' ? 'antique' : 'modern',
           toolbarPosition: validPosition,
         };
       },

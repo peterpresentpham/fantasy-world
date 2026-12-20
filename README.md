@@ -9,6 +9,10 @@ Live: [fantasy.peter-present.xyz](https://fantasy.peter-present.xyz/)
 - Generate a world from a seed, pick a terrain style (`balanced`, `ranges`, `rifted`, `archipelago`, `volcanic`, `continental`) and tune sea level, climate, cell count and number of nations.
 - Switch views from the toolbar: landform, biome, political, ethnic, climate, population; toggle rivers and labels; view in 2D, isometric or 3D.
 - Zoom and pan the map, hover a cell for its stats, click a nation or ethnic group for a detail panel.
+- Choose between a hand-drawn map on old paper and a modern one; zoom in for roads, towns, villages and river names.
+- Watch the history of the world on a timeline, and read about each nation's ruler, faith, rival and ruins.
+- Play the world of the day: find a capital and plan the cheapest route.
+- Fly over the world in 3D at sunset.
 - Paint terrain by hand, find logistics routes between two points, and export or import a world as JSON.
 - Keyboard: `R` random seed, `1`–`6` views, `+` `-` `0` zoom, `Esc` close panels.
 

@@ -24,6 +24,13 @@ export function detectViewPreset(settings: TDisplaySettings): TViewPreset | null
   );
 }
 
+/** Nations over terrain, without provinces or data: for the timeline and the daily challenge. */
+export function getPlainNationDisplay(current: TDisplaySettings): TDisplaySettings {
+  const political = VIEW_PRESETS.find(({ id }) => id === 'political');
+  const settings = political ? applyViewPreset(current, political) : current;
+  return { ...settings, provinceBorders: false, labels: true, rivers: true };
+}
+
 export function getViewMode(settings: TDisplaySettings): TViewMode {
   if (settings.threeDim) return '3d';
   if (settings.isometric) return 'iso';

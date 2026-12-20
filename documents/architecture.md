@@ -14,7 +14,7 @@
 | `src/types/`                  | Shared types, all prefixed `T`                                                                                                |
 | `e2e/`                        | Playwright tests                                                                                                              |
 
-`src/services/`: `terrain/` (mesh, elevation, landforms, biomes), `hydrology/` (climate, rivers, lakes), `geopolitics/` (population, nations, provinces, ethnic, capitals), `pipeline/` (orchestrator, worker, cache), `rendering/` (canvas, 3D geometry), `logistics/` (routing), `utils/` (math, graph, geometry, viewport, hotkeys).
+`src/services/`: `terrain/` (mesh, elevation, landforms, biomes), `hydrology/` (climate, rivers, lakes), `geopolitics/` (population, nations, provinces, ethnic, capitals), `pipeline/` (orchestrator, worker, cache), `rendering/` (canvas, 3D scene), `lore/` (rulers, ruins, history), `daily/` (world of the day and its games), `logistics/` (routing, nation roads), `utils/` (math, graph, geometry, viewport, hotkeys).
 
 ## Generation pipeline
 
@@ -49,6 +49,8 @@ All randomness goes through `createSeededRandom(seed)` (`services/utils/math.ts`
 | `mapExplorerStore`                         | Generation config, display settings, hover cell                                          | yes (versioned) |
 | `uiStore`                                  | Advanced-settings tab, detail panel selection, toolbar position and collapse, intro flag | partly          |
 | `viewportStore`                            | Zoom and pan, frame size                                                                 | no              |
+| `historyStore`                             | Timeline open, year on screen, playing                                                   | no              |
+| `dailyStore`                               | World of the day while it is open, today's results, streak                               | results, streak |
 | `generationStore`                          | Current generation stage                                                                 | no              |
 | `terrainEditorStore`, `logisticsGameStore` | Paint tool, route tool                                                                   | no              |
 
@@ -56,18 +58,31 @@ Use `useShallow` or single-field selectors. Persisted stores bump `version` and 
 
 ## Rendering
 
-- **2D**: two stacked canvases, `#map-base-canvas` (terrain and layers, drawn by `rendering/canvas/` from `useMapCanvas`) and an overlay for hover and the selected region (`useMapOverlay`). Layers are toggled by `displaySettings`; borders are drawn in one pass.
-- **Zoom and pan**: a CSS `translate` and `scale` on the layer that holds both canvases (`MapCanvasStage`), math in `services/utils/viewport.ts`, input in `useMapViewport`. Hit testing uses `getBoundingClientRect`, so it stays correct under the transform. Zoom does not redraw the bitmap, so it is blurry at high zoom.
-- **Isometric and 3D**: isometric is a projection of the same cells; 3D (`ThreeMapView`, loaded with `next/dynamic`) builds one merged vertex-coloured mesh in `rendering/threeTerrain.ts`.
+- **2D**: three stacked canvases: `#map-base-canvas` (the whole map, drawn by `rendering/canvas/` from `useMapCanvas`; the PNG export and the minimap copy it), `#map-detail-canvas` (a sharp copy of the visible part, `useMapDetailCanvas`) and an overlay for hover and the selected region (`useMapOverlay`). Layers are toggled by `displaySettings`. How a frame is built:
+  - `rendering/regions.ts` joins the cell edges between two regions into long lines and smooths them. Coast, nations and ethnic groups share the same lines, so fills never leave a gap. `canvas/geometry.ts` turns them into `Path2D`s.
+  - `rendering/terrainRaster.ts` blends cell colours between neighbouring cell centres into a 1200×760 picture (slope light and, on terrain views only, a light seeded noise), which is then cut along the smooth coast.
+  - `canvas/tint.ts` lays the nation or ethnic colour over a greyed terrain. Its strength comes from `rendering/borderFade.ts`: strongest at a border or coast, fading inwards.
+  - Outlines, pictures and masks are cached per list of land cells, which is rebuilt after every terrain stroke.
+- **Zoom and pan**: a CSS `translate` and `scale` on the layer that holds both canvases (`MapCanvasStage`), math in `services/utils/viewport.ts`, input in `useMapViewport`. Hit testing uses `getBoundingClientRect`, so it stays correct under the transform. While the view moves the pictures are only scaled; once it rests, `renderTopDown` draws the visible part again at screen resolution into the detail canvas. Lines and text grow slower than the map, and roads, towns, villages and river names appear at the zoom levels in `configs/map/viewport.ts`.
+- **Map styles**: `configs/map/mapStyles.ts` holds the colours of the `modern` and the hand-drawn `antique` style; the choice is `uiStore.mapStyle`. New visitors start with `antique`; saved state without the field means `modern`. `canvas/antique.ts` draws the ink parts (sea lines, symbols, compass, frame), `mapSymbols.ts` decides where symbols, towns and villages go, and `labelCurve.ts` fits the arc a nation's name runs along. Only the flat map has styles.
+- **Isometric and 3D**: isometric is a projection of the same cells. 3D (`ThreeMapView`, loaded with `next/dynamic`) is a y-up three.js scene: `threeTerrain.ts` builds one smooth surface in which neighbouring cells share their corners, and `rendering/three/` adds the sea, the sunset sky and the clouds. The sea surface is at height 0. Touch devices and machines with few cores get `SCENE_QUALITY.low` (no mirror, smaller shadows, 30 fps). With reduced motion nothing moves by itself. Nothing is drawn while the tab is hidden.
 - **Hover**: pointer moves are coalesced to one lookup per animation frame with `delaunay.find(x, y)`.
+
+## Lore and history
+
+`services/lore/` reads the finished world and never changes it, so old seeds and links stay valid. `createWorldLore(mesh, seed)` gives each nation a ruler, a faith (from its terrain), a rival (the neighbour with the longest common border) and the ruins on its land. `history.ts` stores, per cell, who owned it from which year on. It is built so that the present year gives exactly today's borders; `lore.test.ts` checks that. `createPastMesh` turns a year into a mesh, which `useMapCanvas` draws like any other. Clicks and hover are off while the past is on screen.
+
+## Daily challenge
+
+`services/daily/` derives one world per UTC day from a config fixed in `configs/map/daily.ts`. It must not follow `DEFAULT_CONFIG`, or players on different versions would get different worlds. Any change to the generator changes the daily worlds too. While the challenge is open, `MapProvider` generates `dailyStore.world` instead of the player's own settings, which are never written. Cities, towns, roads and cell facts are hidden because they would give the answers away. There is no server: results and the streak are kept in the browser, and a result is shared as text with a `/?daily` link.
 
 ## UI
 
-- `MapToolbar` is a floating, draggable, collapsible bar: seed, topography, view presets (`configs/map/viewPresets.ts`), layers, 2D/Iso/3D, edit terrain, advanced settings.
+- `MapToolbar` is a floating, draggable, collapsible bar: seed, topography, view presets (`configs/map/viewPresets.ts`), layers, 2D/Iso/3D, route, history, daily challenge, edit terrain, advanced settings, map style and theme.
 - `AdvancedSettings` expands under the toolbar with seven tabs: Generation, Display, Nations, Ethnic, Edit Terrain, Export, Palette.
 - `CellDetailPanel` is a side panel (a drawer below 1024px) showing nation or ethnic statistics. Its layout uses container queries so it follows the panel width.
 - `MapLegend` explains the colours of the active view (built by `services/utils/legend.ts` from what is on the map). `IntroHero` introduces the app on the first visit.
-- The world is shareable: `services/utils/worldUrl.ts` turns the seed and non-default settings into a query string (`?seed=…&topo=…&sea=…&nations=…&cells=…`), `useWorldUrlSync` keeps the address bar current, and `mapExplorerStore` reads the link at load. A first-time visitor with no link gets a random seed. The toolbar can copy the link and download the map as a PNG.
+- The world is shareable: `services/utils/worldUrl.ts` turns the seed and non-default settings into a query string (`?seed=…&topo=…&sea=…&nations=…&cells=…&climate=…`), `useWorldUrlSync` keeps the address bar current, and `mapExplorerStore` reads the link at load; settings the link leaves out go back to their defaults, so everyone sees the same world. A first-time visitor with no link gets a random seed. The toolbar can copy the link and download the map as a PNG.
 - Shortcuts are defined in `services/utils/hotkeys.ts` and wired by `useMapHotkeys`.
 - Colours come from theme tokens in `src/styles/globals.css`; avoid raw Tailwind palette colours.
 

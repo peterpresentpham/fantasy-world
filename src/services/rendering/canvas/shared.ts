@@ -15,21 +15,16 @@ export function toRgbString(color: TRgbColor) {
   return `rgb(${color.r}, ${color.g}, ${color.b})`;
 }
 
-export function interpolateColor(start: TRgbColor, end: TRgbColor, factor: number) {
-  return toRgbString({
+export function mixColors(start: TRgbColor, end: TRgbColor, factor: number): TRgbColor {
+  return {
     r: interpolateChannel(start.r, end.r, factor),
     g: interpolateChannel(start.g, end.g, factor),
     b: interpolateChannel(start.b, end.b, factor),
-  });
+  };
 }
 
-export function edgeNoiseValue(edgeKey: string, salt: number) {
-  let hash = 2166136261 ^ salt;
-  for (let index = 0; index < edgeKey.length; index += 1) {
-    hash ^= edgeKey.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0) / 4294967295;
+export function interpolateColor(start: TRgbColor, end: TRgbColor, factor: number) {
+  return toRgbString(mixColors(start, end, factor));
 }
 
 export function hexToRgb(hex: string): TRgbColor {
@@ -39,6 +34,16 @@ export function hexToRgb(hex: string): TRgbColor {
     g: parseInt(h.substring(2, 4), 16),
     b: parseInt(h.substring(4, 6), 16),
   };
+}
+
+/** Reads the two colour formats used for map layers: `#rrggbb` and `rgb(r, g, b)`. */
+export function parseColor(color: string): TRgbColor {
+  if (color.startsWith('#')) return hexToRgb(color);
+  const [r, g, b] = color
+    .slice(color.indexOf('(') + 1, -1)
+    .split(',')
+    .map(Number);
+  return { r, g, b };
 }
 
 export function drawPolygon(context: CanvasRenderingContext2D, polygon: TPoint[]) {

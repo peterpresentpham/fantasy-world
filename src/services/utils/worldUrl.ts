@@ -1,6 +1,6 @@
 import { DEFAULT_CONFIG } from 'src/configs/map/common';
 import { TOPOGRAPHY_PRESET_CONFIG } from 'src/configs/map/topography';
-import { TTopography } from 'src/types/global';
+import { TClimateControl, TTopography } from 'src/types/global';
 
 export type TWorldParams = {
   seed: string;
@@ -8,7 +8,17 @@ export type TWorldParams = {
   seaLevel: number;
   nationCount: number;
   cellCount: number;
+  climateControl: TClimateControl;
 };
+
+// Order and limits of the numbers in the `climate` parameter. Keep the order: old links rely on it.
+const CLIMATE_FIELDS: readonly { key: keyof TClimateControl; min: number; max: number }[] = [
+  { key: 'temperatureOffset', min: -1, max: 1 },
+  { key: 'temperatureContrast', min: 0, max: 5 },
+  { key: 'precipitationScale', min: 0, max: 5 },
+  { key: 'precipitationOffset', min: -1, max: 1 },
+  { key: 'humanImpact', min: 0, max: 1 },
+];
 
 const MAX_SEED_LENGTH = 64;
 
@@ -16,6 +26,19 @@ function parseNumber(value: string | null) {
   if (value === null || value.trim() === '') return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+/** All five numbers or nothing: half a climate would be a different world. */
+function parseClimate(value: string | null): TClimateControl | null {
+  const parts = value?.split(',') ?? [];
+  if (parts.length !== CLIMATE_FIELDS.length) return null;
+  const climate = { ...DEFAULT_CONFIG.climateControl };
+  for (const [index, { key, min, max }] of CLIMATE_FIELDS.entries()) {
+    const parsed = parseNumber(parts[index]);
+    if (parsed === null || parsed < min || parsed > max) return null;
+    climate[key] = parsed;
+  }
+  return climate;
 }
 
 /** Reads a shared-world link. Anything missing or out of range is left out. */
@@ -54,6 +77,9 @@ export function parseWorldParams(search: string): Partial<TWorldParams> {
     result.cellCount = cellCount;
   }
 
+  const climateControl = parseClimate(query.get('climate'));
+  if (climateControl) result.climateControl = climateControl;
+
   return result;
 }
 
@@ -67,5 +93,11 @@ export function buildWorldSearch(world: TWorldParams): string {
     query.set('nations', String(world.nationCount));
   }
   if (world.cellCount !== DEFAULT_CONFIG.cellCount) query.set('cells', String(world.cellCount));
+  const { climateControl } = world;
+  if (
+    CLIMATE_FIELDS.some(({ key }) => climateControl[key] !== DEFAULT_CONFIG.climateControl[key])
+  ) {
+    query.set('climate', CLIMATE_FIELDS.map(({ key }) => climateControl[key]).join(','));
+  }
   return `?${query.toString()}`;
 }

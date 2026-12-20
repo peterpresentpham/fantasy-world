@@ -14,7 +14,7 @@ type TLogisticsRouteInput = {
   cells: TCell[];
   startCellId: number;
   goalCellId: number;
-  roadEdges: Set<string>;
+  roadEdges: ReadonlySet<string>;
 };
 
 function edgeKey(a: number, b: number) {
@@ -31,6 +31,15 @@ function stepCost(from: TCell, to: TCell, hasRoad: boolean) {
   if (from.landform === 'coast' || to.landform === 'coast') cost += 0.15;
   if (hasRoad) cost *= 0.55;
   return Math.max(0.25, cost);
+}
+
+/** What walking a path costs, without any built road. */
+export function getPathCost(cells: TCell[], path: number[]) {
+  let cost = 0;
+  for (let index = 1; index < path.length; index += 1) {
+    cost += stepCost(cells[path[index - 1]], cells[path[index]], false);
+  }
+  return cost;
 }
 
 function estimateRisk(pathCellIds: number[], cells: TCell[]) {

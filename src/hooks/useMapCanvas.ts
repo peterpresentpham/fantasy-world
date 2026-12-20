@@ -1,9 +1,12 @@
 'use client';
 
 import { RefObject, useEffect, useMemo } from 'react';
-import { MINOR_RIVER_ZOOM } from 'src/configs/map/viewport';
 import { useMapContext } from 'src/contexts/map.context';
-import { renderIsometric, renderTopDown } from 'src/services/rendering';
+import { PRESENT_YEAR } from 'src/configs/map/lore';
+import useMapFont from 'src/hooks/useMapFont';
+import useWorldLore from 'src/hooks/useWorldLore';
+import { createPastMesh } from 'src/services/lore/pastMesh';
+import { renderIsometric, renderTopDown, TTopDownInputs } from 'src/services/rendering';
 import { createLayerPlan } from 'src/services/rendering/canvas';
 import { isLandCell } from 'src/services/rendering/canvas/borders';
 import {
@@ -13,8 +16,12 @@ import {
 } from 'src/services/rendering/canvas/isometric';
 import { setupCanvas } from 'src/services/rendering/canvas/primitives';
 import { computeCellStats } from 'src/services/rendering/canvas/stats';
+import { getPlainNationDisplay } from 'src/services/utils/viewPreset';
+import { useDailyStore } from 'src/store/dailyStore';
+import { useHistoryStore } from 'src/store/historyStore';
 import { useLogisticsGameStore } from 'src/store/logisticsGameStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
+import { useUiStore } from 'src/store/uiStore';
 import { useViewportStore } from 'src/store/viewportStore';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -23,10 +30,9 @@ type TProps = {
 };
 
 export default function useMapCanvas({ canvasRef }: TProps) {
-  const displaySettings = useMapExplorerStore((s) => s.displaySettings);
-  const seaLevel = useMapExplorerStore((s) => s.seaLevel);
+  const presentSettings = useMapExplorerStore((s) => s.displaySettings);
   const {
-    enabled: logisticsEnabled,
+    enabled: routeEnabled,
     startCellId,
     goalCellId,
     routeCellIds,
@@ -38,9 +44,27 @@ export default function useMapCanvas({ canvasRef }: TProps) {
       routeCellIds: s.routeCellIds,
     }))
   );
-  // A boolean selector: the map only redraws when the zoom crosses the threshold.
-  const showMinorRivers = useViewportStore((s) => s.viewport.scale >= MINOR_RIVER_ZOOM);
-  const { mesh, paintVersion } = useMapContext();
+  const styleId = useUiStore((s) => s.mapStyle);
+  const fontReady = useMapFont();
+  const { mesh: presentMesh, worldSeed: seed, seaLevel, paintVersion } = useMapContext();
+  const lore = useWorldLore();
+  const historyOpen = useHistoryStore((s) => s.open);
+  const historyYear = useHistoryStore((s) => s.year);
+  const dailyGame = useDailyStore((s) => (s.world ? s.game : null));
+  const isPast =
+    historyOpen &&
+    historyYear < PRESENT_YEAR &&
+    !presentSettings.isometric &&
+    !presentSettings.threeDim;
+  const mesh = useMemo(
+    () => (isPast && lore ? createPastMesh(presentMesh, lore.history, historyYear) : presentMesh),
+    [isPast, lore, presentMesh, historyYear]
+  );
+  const displaySettings = useMemo(
+    () => (isPast || dailyGame ? getPlainNationDisplay(presentSettings) : presentSettings),
+    [isPast, dailyGame, presentSettings]
+  );
+  const logisticsEnabled = routeEnabled && !isPast && !dailyGame;
   const { cells, width, height, nations, ethnics } = mesh;
   const isIso = displaySettings.isometric;
   const isThree = displaySettings.threeDim;
@@ -52,8 +76,23 @@ export default function useMapCanvas({ canvasRef }: TProps) {
   // copying the whole cells array on every stroke.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const waterCells = useMemo(() => cells.filter((c) => !isLandCell(c)), [cells, paintVersion]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const landCells = useMemo(() => cells.filter((c) => isLandCell(c)), [cells, paintVersion]);
+  const presentLand = useMemo(
+    () => presentMesh.cells.filter((c) => isLandCell(c)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [presentMesh, paintVersion]
+  );
+  const landCells = useMemo(
+    () => (isPast ? cells.filter((c) => isLandCell(c)) : presentLand),
+    [isPast, cells, presentLand]
+  );
+
+  const ruins = useMemo(() => {
+    if (!lore) return [];
+    if (!isPast) return lore.ruins;
+    const { lostRealms } = lore.history;
+    const fallen = lostRealms.filter(({ fallenYear }) => fallenYear <= historyYear);
+    return lore.ruins.filter(({ cellId }) => fallen.some((r) => r.capitalCellId === cellId));
+  }, [lore, isPast, historyYear]);
 
   const layerPlan = useMemo(
     () => createLayerPlan(displaySettings, cells.length),
@@ -78,6 +117,46 @@ export default function useMapCanvas({ canvasRef }: TProps) {
   const mapCellStats = useMemo(
     () => computeCellStats(displaySettings, landCells),
     [displaySettings, landCells]
+  );
+
+  const topDownInputs = useMemo<TTopDownInputs>(
+    () => ({
+      mesh,
+      landCells,
+      present: { mesh: presentMesh, landCells: presentLand },
+      ruins,
+      isPast,
+      hidesPlaces: dailyGame !== null,
+      displaySettings,
+      layerPlan,
+      mapCellStats,
+      logisticsEnabled,
+      routeCellIds,
+      startCellId,
+      goalCellId,
+      seaLevel,
+      seed,
+      styleId,
+    }),
+    [
+      mesh,
+      landCells,
+      presentMesh,
+      presentLand,
+      ruins,
+      isPast,
+      dailyGame,
+      displaySettings,
+      layerPlan,
+      mapCellStats,
+      logisticsEnabled,
+      routeCellIds,
+      startCellId,
+      goalCellId,
+      seaLevel,
+      seed,
+      styleId,
+    ]
   );
 
   useEffect(() => {
@@ -116,22 +195,7 @@ export default function useMapCanvas({ canvasRef }: TProps) {
         goalCellId,
       });
     } else {
-      renderTopDown(ctx, width, height, {
-        waterCells,
-        landCells,
-        displaySettings,
-        layerPlan,
-        mapCellStats,
-        cells,
-        nations,
-        ethnics,
-        logisticsEnabled,
-        routeCellIds,
-        startCellId,
-        goalCellId,
-        seaLevel,
-        showMinorRivers,
-      });
+      renderTopDown(ctx, topDownInputs);
     }
     useViewportStore.getState().bumpRender();
   }, [
@@ -151,12 +215,12 @@ export default function useMapCanvas({ canvasRef }: TProps) {
     routeCellIds,
     startCellId,
     landCells,
-    waterCells,
     sortedLandCells,
     sortedWaterCells,
-    layerPlan,
     mapCellStats,
-    seaLevel,
-    showMinorRivers,
+    topDownInputs,
+    fontReady,
   ]);
+
+  return { topDownInputs, isFlat: !isIso && !isThree, fontReady };
 }

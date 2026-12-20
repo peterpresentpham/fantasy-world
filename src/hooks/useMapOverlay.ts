@@ -2,6 +2,8 @@
 
 import { RefObject, useEffect, useMemo } from 'react';
 import { useMapContext } from 'src/contexts/map.context';
+import useDailyMarks from 'src/hooks/useDailyMarks';
+import { drawDailyMarks } from 'src/services/rendering/canvas/daily';
 import {
   DEFAULT_ELEV_SCALE,
   getIsoBoundingBox,
@@ -25,6 +27,7 @@ export default function useMapOverlay({ canvasRef }: TProps) {
   const displaySettings = useMapExplorerStore((s) => s.displaySettings);
   const { mesh } = useMapContext();
   const { cells } = mesh;
+  const dailyMarks = useDailyMarks();
   const isIso = displaySettings.isometric;
   const elevScale = DEFAULT_ELEV_SCALE;
 
@@ -87,6 +90,8 @@ export default function useMapOverlay({ canvasRef }: TProps) {
       context.fill(selectionPath);
     }
 
+    if (dailyMarks && !isIso) drawDailyMarks(context, cells, dailyMarks);
+
     const hoveredCell = hoverIndex !== null ? cells[hoverIndex] : null;
     if (!hoveredCell) return;
 
@@ -118,5 +123,6 @@ export default function useMapOverlay({ canvasRef }: TProps) {
     mesh.width,
     mesh.height,
     selectionPath,
+    dailyMarks,
   ]);
 }

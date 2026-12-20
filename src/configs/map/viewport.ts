@@ -11,3 +11,17 @@ export const DRAG_THRESHOLD_PX = 4;
 export const MINOR_RIVER_ZOOM = 1.5;
 /** River stretches thinner than this are hidden until `MINOR_RIVER_ZOOM`. */
 export const MINOR_RIVER_WIDTH = 0.6;
+
+/** Zoom from which each kind of detail appears on the map. */
+export const ROAD_ZOOM = 1.6;
+export const TOWN_ZOOM = 1.8;
+export const CITY_NAME_ZOOM = 1.8;
+export const RIVER_NAME_ZOOM = 2.2;
+export const VILLAGE_ZOOM = 3;
+export const VILLAGE_NAME_ZOOM = 4;
+/** Wait after the last pan or zoom step before the visible part is drawn sharp again. */
+export const SHARPEN_DELAY_MS = 140;
+/** Extra world drawn around the visible part, as a share of it, so a short pan stays sharp. */
+export const SHARPEN_MARGIN = 0.12;
+/** Upper limit for the sharp picture, to keep big screens and phones responsive. */
+export const SHARPEN_MAX_PIXELS = 9_000_000;

@@ -1,11 +1,16 @@
 'use client';
 
 import { MouseEvent, PointerEvent, useCallback, useEffect, useRef } from 'react';
+import { PRESENT_YEAR } from 'src/configs/map/lore';
 import { useMapContext } from 'src/contexts/map.context';
+import useDailyPlay from 'src/hooks/useDailyPlay';
 import useMapCanvas from 'src/hooks/useMapCanvas';
+import useMapDetailCanvas from 'src/hooks/useMapDetailCanvas';
 import type useMapViewport from 'src/hooks/useMapViewport';
 import useMapOverlay from 'src/hooks/useMapOverlay';
 import { getCanvasPoint } from 'src/services/rendering/canvas/primitives';
+import { useDailyStore } from 'src/store/dailyStore';
+import { useHistoryStore } from 'src/store/historyStore';
 import { useLogisticsGameStore } from 'src/store/logisticsGameStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { useTerrainEditorStore } from 'src/store/terrainEditorStore';
@@ -17,10 +22,16 @@ type TProps = {
   pan: ReturnType<typeof useMapViewport>;
 };
 
+function isShowingPast() {
+  const { open, year } = useHistoryStore.getState();
+  return open && year < PRESENT_YEAR;
+}
+
 type TPending = { x: number; y: number; clientX: number; clientY: number; buttons: number };
 
 export default function MapCanvasStage({ pan }: TProps) {
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const detailCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const setHoverIndex = useMapExplorerStore((s) => s.setHoverIndex);
   const setHoverClientPoint = useMapExplorerStore((s) => s.setHoverClientPoint);
@@ -42,8 +53,10 @@ export default function MapCanvasStage({ pan }: TProps) {
   );
   const { mesh, paintTerrain } = useMapContext();
   const { cells, width, height } = mesh;
+  const { playCell } = useDailyPlay();
 
-  useMapCanvas({ canvasRef: baseCanvasRef });
+  const flatMap = useMapCanvas({ canvasRef: baseCanvasRef });
+  useMapDetailCanvas({ canvasRef: detailCanvasRef, ...flatMap });
   useMapOverlay({ canvasRef: overlayCanvasRef });
 
   // Coalesce pointermove processing to once per animation frame instead of
@@ -92,7 +105,7 @@ export default function MapCanvasStage({ pan }: TProps) {
 
   const onPointerMove = useCallback(
     (event: PointerEvent<HTMLCanvasElement>) => {
-      if (pan.onPointerMove(event)) {
+      if (pan.onPointerMove(event) || isShowingPast()) {
         clearHover();
         return;
       }
@@ -117,11 +130,19 @@ export default function MapCanvasStage({ pan }: TProps) {
       const clickedId = mesh.delaunay.find(point.x, point.y);
       if (clickedId < 0) return;
 
+      if (useDailyStore.getState().world) {
+        playCell(clickedId);
+        return;
+      }
+
       // Terrain edit mode takes priority
       if (editMode && selectedLandform !== null) {
         paintTerrain(clickedId, selectedLandform);
         return;
       }
+
+      // Nations and cell facts belong to the present, not to the year on screen
+      if (isShowingPast()) return;
 
       const clickedCell = cells[clickedId];
       if (!clickedCell || clickedCell.isWater) return;
@@ -147,6 +168,7 @@ export default function MapCanvasStage({ pan }: TProps) {
       openDetail,
       paintTerrain,
       pan,
+      playCell,
       recalculateRoute,
       selectedLandform,
       width,
@@ -169,6 +191,14 @@ export default function MapCanvasStage({ pan }: TProps) {
         width={width}
         height={height}
         className="absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      />
+      {/* A sharp copy of the visible part, laid exactly over the whole-map picture */}
+      <canvas
+        id="map-detail-canvas"
+        ref={detailCanvasRef}
+        hidden
+        className="absolute"
         aria-hidden="true"
       />
       <canvas
