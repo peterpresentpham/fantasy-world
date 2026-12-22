@@ -1,6 +1,6 @@
 import { BIOME_CONFIG, LANDFORM_CONFIG } from 'src/configs/map/landform-biome';
 import { getRiverSegmentEndPoint } from 'src/services/rendering/canvas/primitives';
-import { getNationColor, getRiverStrokeWidth } from 'src/services/utils';
+import { getEthnicColor, getNationColor, getRiverStrokeWidth } from 'src/services/utils';
 import { TDelaunayMesh, TDisplaySettings, TPoint } from 'src/types/global';
 
 function toPolygonPath(points: TPoint[]) {
@@ -25,7 +25,7 @@ export function buildMapSvg(mesh: TDelaunayMesh, displaySettings: TDisplaySettin
         : displaySettings.nationFill
           ? getNationColor(cell.nationId)
           : displaySettings.ethnicFill
-            ? getNationColor(cell.ethnicId)
+            ? getEthnicColor(mesh.ethnics, cell.ethnicId)
             : displaySettings.landform
               ? LANDFORM_CONFIG[cell.landform].color
               : displaySettings.biome

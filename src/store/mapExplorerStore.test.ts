@@ -1,6 +1,6 @@
 import { DEFAULT_CONFIG } from 'src/configs/map/common';
 import { describe, expect, it } from 'vitest';
-import { useMapExplorerStore } from './mapExplorerStore';
+import { hasSavedWorld, useMapExplorerStore } from './mapExplorerStore';
 
 describe('applyWorld', () => {
   it('puts every setting the world leaves out back to its default', () => {
@@ -26,5 +26,29 @@ describe('applyWorld', () => {
   it('keeps the settings the world does give', () => {
     useMapExplorerStore.getState().applyWorld({ seed: 'b', seaLevel: 0.4, nationCount: 5 });
     expect(useMapExplorerStore.getState()).toMatchObject({ seaLevel: 0.4, nationCount: 5 });
+  });
+});
+
+describe('hasSavedWorld', () => {
+  const storage = (raw: string | null) => ({ getItem: () => raw });
+
+  it('is false in a browser that has never kept a world', () => {
+    expect(hasSavedWorld(storage(null))).toBe(false);
+    expect(hasSavedWorld(storage('{"state":{},"version":9}'))).toBe(false);
+  });
+
+  it('is true once a world is saved, whether or not the intro was ever closed', () => {
+    expect(hasSavedWorld(storage('{"state":{"seed":"world123456"},"version":9}'))).toBe(true);
+  });
+
+  it('keeps the world when the storage cannot be read', () => {
+    expect(hasSavedWorld(storage('not json'))).toBe(true);
+    expect(
+      hasSavedWorld({
+        getItem: () => {
+          throw new Error('blocked');
+        },
+      })
+    ).toBe(true);
   });
 });

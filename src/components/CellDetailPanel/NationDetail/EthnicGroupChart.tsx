@@ -2,7 +2,9 @@
 
 import BarChart from 'src/components/charts/BarChart';
 import PieChart from 'src/components/charts/PieChart';
+import useI18n from 'src/hooks/useI18n';
 import { formatPopulation } from 'src/services/utils';
+import { fill, formatDecimal, formatNumber } from 'src/services/utils/i18n';
 import { TBarChartData, TPieChartData } from 'src/types/global';
 import { TEthnicChartOption } from './EthnicGroups';
 
@@ -23,16 +25,19 @@ export default function EthnicGroupChart({
   popPerCell,
   ecoPerPerson,
 }: TProps) {
+  const { locale, t } = useI18n();
   return (
     <div className="border-border bg-muted/40 flex justify-center rounded-lg border p-4">
       {activeChart === 'cells' && (
         <PieChart
           data={cellPie}
-          renderTooltip={(t) => (
+          renderTooltip={(tip) => (
             <>
-              <div className="font-semibold">{t.datum.ethnicName}</div>
-              <div className="text-foreground">Cells: {t.datum.cells}</div>
-              <div className="text-foreground">Share: {t.percent}%</div>
+              <div className="font-semibold">{tip.datum.ethnicName}</div>
+              <div className="text-foreground">
+                {fill(t.charts.areaValue, { value: formatNumber(Math.round(tip.value), locale) })}
+              </div>
+              <div className="text-foreground">{fill(t.charts.share, { value: tip.percent })}</div>
             </>
           )}
         />
@@ -40,11 +45,13 @@ export default function EthnicGroupChart({
       {activeChart === 'population' && (
         <PieChart
           data={populationPie}
-          renderTooltip={(t) => (
+          renderTooltip={(tip) => (
             <>
-              <div className="font-semibold">{t.datum.ethnicName}</div>
-              <div className="text-foreground">Population: {formatPopulation(t.value)}</div>
-              <div className="text-foreground">Share: {t.percent}%</div>
+              <div className="font-semibold">{tip.datum.ethnicName}</div>
+              <div className="text-foreground">
+                {fill(t.charts.populationValue, { value: formatPopulation(tip.value, locale) })}
+              </div>
+              <div className="text-foreground">{fill(t.charts.share, { value: tip.percent })}</div>
             </>
           )}
         />
@@ -52,11 +59,13 @@ export default function EthnicGroupChart({
       {activeChart === 'economy' && (
         <PieChart
           data={economyPie}
-          renderTooltip={(t) => (
+          renderTooltip={(tip) => (
             <>
-              <div className="font-semibold">{t.datum.ethnicName}</div>
-              <div className="text-foreground">Economy: {formatPopulation(t.value)}</div>
-              <div className="text-foreground">Share: {t.percent}%</div>
+              <div className="font-semibold">{tip.datum.ethnicName}</div>
+              <div className="text-foreground">
+                {fill(t.charts.economyValue, { value: formatPopulation(tip.value, locale) })}
+              </div>
+              <div className="text-foreground">{fill(t.charts.share, { value: tip.percent })}</div>
             </>
           )}
         />
@@ -64,10 +73,12 @@ export default function EthnicGroupChart({
       {activeChart === 'pop-per-cell' && (
         <BarChart
           data={popPerCell}
-          renderTooltip={(t) => (
+          renderTooltip={(tip) => (
             <>
-              <div className="font-semibold">{t.label}</div>
-              <div className="text-foreground">Population/Cell: {t.value.toFixed(1)}</div>
+              <div className="font-semibold">{tip.label}</div>
+              <div className="text-foreground">
+                {fill(t.charts.densityValue, { value: formatDecimal(tip.value, 1, locale) })}
+              </div>
             </>
           )}
         />
@@ -75,10 +86,12 @@ export default function EthnicGroupChart({
       {activeChart === 'eco-per-person' && (
         <BarChart
           data={ecoPerPerson}
-          renderTooltip={(t) => (
+          renderTooltip={(tip) => (
             <>
-              <div className="font-semibold">{t.label}</div>
-              <div className="text-foreground">Economy/Person: {t.value.toFixed(4)}</div>
+              <div className="font-semibold">{tip.label}</div>
+              <div className="text-foreground">
+                {fill(t.charts.ecoPerPersonValue, { value: formatDecimal(tip.value, 4, locale) })}
+              </div>
             </>
           )}
         />

@@ -7,7 +7,7 @@ import {
   TNation,
   TPoint,
 } from 'src/types/global';
-import { TRuin } from 'src/types/lore';
+import { THolySite, TRuin } from 'src/types/lore';
 import { MAP_STYLES, TMapStyleId } from 'src/configs/map/mapStyles';
 import {
   CITY_NAME_ZOOM,
@@ -39,6 +39,7 @@ import {
   drawCityNames,
   drawRoads,
   drawRuinNames,
+  drawHolySites,
   drawRuins,
   drawSettlements,
   getMapPlaces,
@@ -47,6 +48,7 @@ import {
 import { drawCurvedRegionNames, drawRiverNames, getMapFontFamily } from './canvas/text';
 import { drawRegionTint } from './canvas/tint';
 import { TRasterView } from './terrainRaster';
+import { TMessages } from 'src/types/i18n';
 
 type TIsoInputs = {
   sortedWaterCells: TCell[];
@@ -69,6 +71,8 @@ export type TTopDownInputs = {
   /** today's world: symbols, villages and the compass stay put while `mesh` shows the past */
   present: { mesh: TDelaunayMesh; landCells: TCell[] };
   ruins: TRuin[];
+  /** founding cities of the faiths on the religion map; empty elsewhere */
+  holySites: THolySite[];
   isPast: boolean;
   /** leaves out cities, towns and roads, which would give a daily game away */
   hidesPlaces: boolean;
@@ -82,6 +86,8 @@ export type TTopDownInputs = {
   seaLevel: number;
   seed: string;
   styleId: TMapStyleId;
+  /** texts of the language on screen, for words drawn on the map */
+  messages: TMessages;
 };
 
 /** A sharp picture of one part of the map. The context must already be moved and scaled to it. */
@@ -143,7 +149,8 @@ export function renderIsometric(
       sortedLandCells,
       getPoly,
       displaySettings.nationFill,
-      displaySettings.ethnicFill
+      displaySettings.ethnicFill,
+      ethnics
     );
   }
 
@@ -247,6 +254,8 @@ export function renderTopDown(
     }
   }
 
+  drawHolySites(ctx, cells, inputs.holySites, style, detailScale);
+
   if (displaySettings.nationBorders && !inputs.hidesPlaces) {
     if (isAntique) {
       for (const cell of cells) {
@@ -261,7 +270,7 @@ export function renderTopDown(
 
   const { labels } = displaySettings;
   if (labels && displaySettings.rivers && zoom >= RIVER_NAME_ZOOM) {
-    drawRiverNames(ctx, rivers, style, 9 * detailScale);
+    drawRiverNames(ctx, rivers, style, 9 * detailScale, inputs.messages);
   }
   const showsEthnic =
     displaySettings.ethnicLabels ||

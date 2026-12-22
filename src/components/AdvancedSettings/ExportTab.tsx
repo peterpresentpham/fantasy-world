@@ -12,12 +12,14 @@ import {
 } from 'src/services/rendering/pipeline/exportPipeline';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { TExportSnapshot } from 'src/types/global';
+import useI18n from 'src/hooks/useI18n';
 
 function makeTimestamp() {
   return new Date().toISOString().replace(/[:.]/g, '-');
 }
 
 export default function ExportTab() {
+  const { t } = useI18n();
   const { mesh, importFromSnapshot } = useMapContext();
   const { seed, cellCount, seaLevel, topography, nationCount, climateControl, displaySettings } =
     useMapExplorerStore();
@@ -76,32 +78,36 @@ export default function ExportTab() {
       const payload = JSON.parse(content) as TExportSnapshot;
       const result = importFromSnapshot(payload);
       if (!result.ok) {
-        setImportError(result.error);
+        const known: Record<string, string> = {
+          'Unsupported schema version': t.exportTab.badVersion,
+          'Invalid mesh payload': t.exportTab.badMesh,
+        };
+        setImportError(known[result.error] ?? result.error);
       }
     } catch {
-      setImportError('Invalid JSON file.');
+      setImportError(t.exportTab.invalidJson);
     }
   };
 
   return (
     <div className="space-y-4">
-      <BlurCard title="Export Image">
+      <BlurCard title={t.exportTab.image}>
         <div className="flex flex-col gap-2">
           <Button type="button" onClick={handleExportPng}>
-            Export PNG
+            {t.exportTab.png}
           </Button>
           <Button type="button" onClick={handleExportSvg}>
-            Export SVG
+            {t.exportTab.svg}
           </Button>
         </div>
       </BlurCard>
-      <BlurCard title="Export Data">
+      <BlurCard title={t.exportTab.data}>
         <Button type="button" onClick={handleExportJson} className="w-full">
-          Export JSON Schema
+          {t.exportTab.json}
         </Button>
       </BlurCard>
-      <BlurCard title="Import Data">
-        <label className="fantasy-text-muted block text-xs">Import JSON Schema</label>
+      <BlurCard title={t.exportTab.importData}>
+        <label className="fantasy-text-muted block text-xs">{t.exportTab.importJson}</label>
         <Input type="file" accept="application/json,.json" onChange={handleImportJson} />
         {importError && (
           <p

@@ -1,3 +1,5 @@
+import { EN_MESSAGES } from 'src/configs/i18n/en';
+import { VI_MESSAGES } from 'src/configs/i18n/vi';
 import { DEFAULT_CONFIG } from 'src/configs/map/common';
 import { getPathCost } from 'src/services/logistics/routeFinder';
 import { MapGenerator } from 'src/services/pipeline/MapGenerator';
@@ -127,12 +129,21 @@ describe('streak and sharing', () => {
       ],
     };
     result.route = { finished: true, attempts: [82, 96, 90] };
-    expect(createShareText(result, 4, 'https://example.com')).toBe(
+    expect(createShareText(result, 4, 'https://example.com', EN_MESSAGES)).toBe(
       [
         'Fantasy World daily 2026-12-20',
         'Capital 2/6 🟦🟩',
         'Route 96%',
         'Streak: 4 days',
+        'https://example.com/?daily',
+      ].join('\n')
+    );
+    expect(createShareText(result, 4, 'https://example.com', VI_MESSAGES)).toBe(
+      [
+        'Fantasy World – thử thách ngày 2026-12-20',
+        'Thủ đô 2/6 🟦🟩',
+        'Tuyến đường 96%',
+        'Chuỗi: 4 ngày',
         'https://example.com/?daily',
       ].join('\n')
     );

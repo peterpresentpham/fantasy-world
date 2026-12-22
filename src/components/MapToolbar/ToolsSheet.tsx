@@ -8,6 +8,7 @@ import useFocusNation from 'src/hooks/useFocusNation';
 import useWorldSummary from 'src/hooks/useWorldSummary';
 import { useUiStore } from 'src/store/uiStore';
 import DailyButton from './DailyButton';
+import LanguageToggle from './LanguageToggle';
 import HistoryButton from './HistoryButton';
 import MapStyleToggle from './MapStyleToggle';
 import RouteButton from './RouteButton';
@@ -16,9 +17,11 @@ import ShareButtons from './ShareButtons';
 import ThemeToggle from './ThemeToggle';
 import TopographyQuickSelect from './TopographyQuickSelect';
 import ViewModeSwitch from './ViewModeSwitch';
+import useI18n from 'src/hooks/useI18n';
 
 /** Everything that does not fit the slim phone toolbar, as a sheet sliding up from the bottom. */
 export default function ToolsSheet() {
+  const { t } = useI18n();
   const focusNation = useFocusNation();
   const configOpen = useUiStore((s) => s.configOpen);
   const setConfigOpen = useUiStore((s) => s.setConfigOpen);
@@ -32,18 +35,18 @@ export default function ToolsSheet() {
     <>
       <button
         type="button"
-        aria-label="Close tools"
+        aria-label={t.toolbar.closeTools}
         className="fixed inset-0 z-30 bg-black/40"
         onClick={() => setToolsOpen(false)}
       />
       <div className="fantasy-glass-strong animate-in slide-in-from-bottom fixed inset-x-0 bottom-0 z-40 flex max-h-[75dvh] flex-col gap-3 overflow-y-auto rounded-t-2xl border-t p-4 duration-200">
         <div className="flex items-center justify-between">
-          <h2 className="font-heading text-lg">Map tools</h2>
+          <h2 className="font-heading text-lg">{t.toolbar.mapTools}</h2>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Hide tools"
+            aria-label={t.toolbar.hideTools}
             onClick={() => setToolsOpen(false)}
           >
             <XIcon />
@@ -62,8 +65,8 @@ export default function ToolsSheet() {
             type="button"
             variant="secondary"
             size="icon"
-            aria-label="Edit terrain"
-            title="Edit terrain"
+            aria-label={t.toolbar.editTerrain}
+            title={t.toolbar.editTerrain}
             onClick={() => openConfig('terrain')}
           >
             <Pencil />
@@ -71,18 +74,22 @@ export default function ToolsSheet() {
           <ShareButtons />
           <MapStyleToggle />
           <ThemeToggle />
+          <LanguageToggle />
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="About this map"
-            title="About this map"
+            aria-label={t.toolbar.about}
+            title={t.toolbar.about}
             onClick={showIntro}
           >
             <CircleHelp />
           </Button>
         </div>
-        <section aria-label="World summary" className="border-border rounded-lg border p-3">
+        <section
+          aria-label={t.toolbar.worldSummary}
+          className="border-border rounded-lg border p-3"
+        >
           <h3 className="font-heading mb-2 text-base">{summary.name}</h3>
           <SummaryBody
             summary={summary}
@@ -98,12 +105,12 @@ export default function ToolsSheet() {
           variant={configOpen ? 'default' : 'secondary'}
           size="sm"
           className="self-start"
-          aria-label="Advanced settings"
+          aria-label={t.toolbar.advancedSettings}
           aria-expanded={configOpen}
           aria-controls="advanced-settings"
           onClick={() => setConfigOpen(!configOpen)}
         >
-          <SlidersHorizontal /> Advanced
+          <SlidersHorizontal /> {t.toolbar.advanced}
         </Button>
         {configOpen && <AdvancedSettings />}
       </div>

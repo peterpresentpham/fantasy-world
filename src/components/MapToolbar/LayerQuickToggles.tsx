@@ -5,8 +5,10 @@ import { ButtonGroup } from 'src/components/ui/button-group';
 import { VIEW_PRESETS } from 'src/configs/map/viewPresets';
 import { applyViewPreset, detectViewPreset } from 'src/services/utils/viewPreset';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
+import useI18n from 'src/hooks/useI18n';
 
 export default function LayerQuickToggles() {
+  const { t } = useI18n();
   const displaySettings = useMapExplorerStore((s) => s.displaySettings);
   const setDisplaySettings = useMapExplorerStore((s) => s.setDisplaySettings);
   const setDisplayLayer = useMapExplorerStore((s) => s.setDisplayLayer);
@@ -14,7 +16,7 @@ export default function LayerQuickToggles() {
 
   return (
     <div className="flex items-center gap-2">
-      <ButtonGroup aria-label="Map view">
+      <ButtonGroup aria-label={t.toolbar.mapView}>
         {VIEW_PRESETS.map((preset) => (
           <Button
             key={preset.id}
@@ -22,14 +24,14 @@ export default function LayerQuickToggles() {
             size="sm"
             variant={active?.id === preset.id ? 'default' : 'ghost'}
             aria-pressed={active?.id === preset.id}
-            title={preset.description}
+            title={t.views[preset.id].description}
             onClick={() => setDisplaySettings(applyViewPreset(displaySettings, preset))}
           >
-            {preset.label}
+            {t.views[preset.id].label}
           </Button>
         ))}
       </ButtonGroup>
-      <ButtonGroup aria-label="Overlays">
+      <ButtonGroup aria-label={t.toolbar.overlays}>
         <Button
           type="button"
           size="sm"
@@ -37,7 +39,7 @@ export default function LayerQuickToggles() {
           aria-pressed={displaySettings.rivers}
           onClick={() => setDisplayLayer('rivers', !displaySettings.rivers)}
         >
-          Rivers
+          {t.toolbar.rivers}
         </Button>
         <Button
           type="button"
@@ -46,7 +48,7 @@ export default function LayerQuickToggles() {
           aria-pressed={displaySettings.labels}
           onClick={() => setDisplayLayer('labels', !displaySettings.labels)}
         >
-          Labels
+          {t.toolbar.labels}
         </Button>
       </ButtonGroup>
     </div>

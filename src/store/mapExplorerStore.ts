@@ -42,6 +42,8 @@ type TMapExplorerActions = {
 
 type TMapExplorerStore = TMapExplorerState & TMapExplorerActions;
 
+const STORAGE_KEY = 'map-explorer';
+
 const DEFAULT_STATE: TMapExplorerState = {
   seed: DEFAULT_CONFIG.seed,
   cellCount: DEFAULT_CONFIG.cellCount,
@@ -142,7 +144,7 @@ export const useMapExplorerStore = create<TMapExplorerStore>()(
       },
     }),
     {
-      name: 'map-explorer',
+      name: STORAGE_KEY,
       partialize: (state) => ({
         seed: state.seed,
         cellCount: state.cellCount,
@@ -174,19 +176,23 @@ export const useMapExplorerStore = create<TMapExplorerStore>()(
   )
 );
 
-// The very first visit has no saved UI state. Read it before anything writes to storage.
-function isFirstVisit() {
+/**
+ * Whether this browser already holds a world. Nothing writes the key until a setting changes, so
+ * it must be read before anything else touches the store.
+ */
+export function hasSavedWorld(storage: Pick<Storage, 'getItem'>): boolean {
   try {
-    const raw = window.localStorage.getItem('ui-state');
-    if (!raw) return true;
-    return (JSON.parse(raw) as { state?: { introSeen?: boolean } }).state?.introSeen !== true;
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    return typeof (JSON.parse(raw) as { state?: { seed?: unknown } }).state?.seed === 'string';
   } catch {
-    return false;
+    // Storage that cannot be read: keep whatever world is there rather than replace it
+    return true;
   }
 }
 
-// Runs once in the browser, before React renders: a shared link wins, a first-time visitor gets a
-// random world instead of the same default one, and everyone else keeps what they had.
+// Runs once in the browser, before React renders: a shared link wins, a browser with no saved world
+// gets a random one instead of the same default, and everyone else keeps the world they had.
 function applyInitialWorld() {
   const store = useMapExplorerStore.getState();
   const shared = parseWorldParams(window.location.search);
@@ -194,7 +200,7 @@ function applyInitialWorld() {
     store.applyWorld({ ...shared, seed: shared.seed });
     return;
   }
-  if (isFirstVisit()) store.setSeed(generateRandomSeed());
+  if (!hasSavedWorld(window.localStorage)) store.setSeed(generateRandomSeed());
 }
 
 if (typeof window !== 'undefined') applyInitialWorld();

@@ -1,3 +1,4 @@
+import { VI_MESSAGES } from 'src/configs/i18n/vi';
 import { DEFAULT_CONFIG } from 'src/configs/map/common';
 import { PRESENT_YEAR } from 'src/configs/map/lore';
 import { MapGenerator } from 'src/services/pipeline/MapGenerator';
@@ -25,6 +26,23 @@ describe.each(['balanced', 'archipelago'] as const)('lore of a %s world', (topog
     const before = JSON.stringify(mesh.cells);
     expect(createWorldLore(mesh, seed)).toEqual(lore);
     expect(JSON.stringify(mesh.cells)).toBe(before);
+  });
+
+  it('tells the same story in Vietnamese, only in other words', () => {
+    const vietnamese = createWorldLore(mesh, seed, VI_MESSAGES);
+    expect(vietnamese.history.ownerChanges).toEqual(history.ownerChanges);
+    expect(vietnamese.history.events.map(({ year, kind }) => [year, kind]).sort()).toEqual(
+      history.events.map(({ year, kind }) => [year, kind]).sort()
+    );
+    for (const [id, nation] of lore.nations) {
+      const other = vietnamese.nations.get(id);
+      expect(other?.ruler.name).toBe(nation.ruler.name);
+      expect(other?.rival?.nationId).toBe(nation.rival?.nationId);
+      expect(other?.legend).not.toBe(nation.legend);
+    }
+    expect(vietnamese.ruins.map(({ cellId }) => cellId)).toEqual(
+      lore.ruins.map(({ cellId }) => cellId)
+    );
   });
 
   it('gives every nation with land a ruler, a faith and a past', () => {
@@ -69,6 +87,35 @@ describe.each(['balanced', 'archipelago'] as const)('lore of a %s world', (topog
         const founded = history.foundedYears.get(ownerId);
         if (founded !== undefined) expect(year).toBeGreaterThanOrEqual(founded);
       }
+    }
+  });
+
+  it('hands the land of a fallen realm to the nations that hold it today, never to nobody', () => {
+    const realmIds = new Set(history.lostRealms.map(({ id }) => id));
+    history.ownerChanges.forEach((changes, cellId) => {
+      changes.forEach(({ ownerId }, index) => {
+        const next = changes[index + 1];
+        if (!realmIds.has(ownerId) || !next || mesh.cells[cellId].nationId === null) return;
+        expect(next.ownerId).not.toBe(NO_OWNER);
+      });
+    });
+  });
+
+  it('lets a realm with several heirs break apart over more than one year', () => {
+    for (const realm of history.lostRealms) {
+      const heirs = new Set(
+        land
+          .filter((cell) => history.ownerChanges[cell.id].some((c) => c.ownerId === realm.id))
+          .map((cell) => cell.nationId)
+      );
+      if (heirs.size < 2) continue;
+      const years = new Set<number>();
+      for (const changes of history.ownerChanges) {
+        const index = changes.findIndex(({ ownerId }) => ownerId === realm.id);
+        if (index >= 0 && changes[index + 1]) years.add(changes[index + 1].year);
+      }
+      expect(years.size).toBeGreaterThan(1);
+      expect(Math.max(...years)).toBe(realm.fallenYear);
     }
   });
 

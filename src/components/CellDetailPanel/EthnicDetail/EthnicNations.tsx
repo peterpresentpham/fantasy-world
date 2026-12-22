@@ -6,7 +6,9 @@ import BlurCard from 'src/components/BlurCard';
 import PieChart from 'src/components/charts/PieChart';
 import { Button } from 'src/components/ui/button';
 import { formatPopulation, getNationColor } from 'src/services/utils';
+import { fill } from 'src/services/utils/i18n';
 import { TPieChartData } from 'src/types/global';
+import useI18n from 'src/hooks/useI18n';
 
 type TNationPopulation = {
   id: number;
@@ -19,6 +21,7 @@ type TProps = {
 };
 
 export default function EthnicNations({ nations }: TProps) {
+  const { locale, t } = useI18n();
   const [showData, setShowData] = useState(false);
 
   const pieData: Array<TPieChartData & { name: string }> = useMemo(
@@ -34,14 +37,14 @@ export default function EthnicNations({ nations }: TProps) {
 
   if (nations.length === 0) {
     return (
-      <BlurCard title="Population by Nation">
-        <p className="text-muted-foreground py-2 text-center">No nation coverage</p>
+      <BlurCard title={t.ethnicDetail.byNation}>
+        <p className="text-muted-foreground py-2 text-center">{t.ethnicDetail.noNations}</p>
       </BlurCard>
     );
   }
 
   return (
-    <BlurCard title="Population by Nation" containerProps={{ className: 'space-y-4' }}>
+    <BlurCard title={t.ethnicDetail.byNation} containerProps={{ className: 'space-y-4' }}>
       {/* Legend / Data rows */}
       <div className="flex flex-wrap gap-1.5">
         {showData
@@ -56,7 +59,7 @@ export default function EthnicNations({ nations }: TProps) {
                 />
                 <span>{item.label}</span>
                 <span className="text-foreground ml-1 font-medium tabular-nums">
-                  {formatPopulation(item.value)}
+                  {formatPopulation(item.value, locale)}
                 </span>
               </span>
             ))
@@ -79,6 +82,8 @@ export default function EthnicNations({ nations }: TProps) {
         <Button
           size="xs"
           variant="ghost"
+          aria-label={showData ? t.charts.hideData : t.charts.showData}
+          aria-pressed={showData}
           onClick={() => setShowData((v) => !v)}
           className={showData ? 'text-info' : ''}
         >
@@ -90,11 +95,13 @@ export default function EthnicNations({ nations }: TProps) {
       <div className="border-border bg-muted/40 flex justify-center rounded-lg border p-4">
         <PieChart
           data={pieData}
-          renderTooltip={(t) => (
+          renderTooltip={(tip) => (
             <>
-              <div className="font-semibold">{t.datum.name}</div>
-              <div className="text-foreground">Population: {formatPopulation(t.value)}</div>
-              <div className="text-foreground">Share: {t.percent}%</div>
+              <div className="font-semibold">{tip.datum.name}</div>
+              <div className="text-foreground">
+                {fill(t.charts.populationValue, { value: formatPopulation(tip.value, locale) })}
+              </div>
+              <div className="text-foreground">{fill(t.charts.share, { value: tip.percent })}</div>
             </>
           )}
         />

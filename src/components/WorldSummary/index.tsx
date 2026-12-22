@@ -6,9 +6,11 @@ import useWorldSummary from 'src/hooks/useWorldSummary';
 import { useUiStore } from 'src/store/uiStore';
 import useFocusNation from 'src/hooks/useFocusNation';
 import SummaryBody from './SummaryBody';
+import useI18n from 'src/hooks/useI18n';
 
 /** Facts about the current world, as a card on the map; picking a nation opens its details. */
 export default function WorldSummary() {
+  const { t } = useI18n();
   const focusNation = useFocusNation();
   const summary = useWorldSummary();
   const open = useUiStore((s) => s.summaryOpen);
@@ -17,7 +19,7 @@ export default function WorldSummary() {
 
   return (
     <section
-      aria-label="World summary"
+      aria-label={t.toolbar.worldSummary}
       className="fantasy-glass-strong pointer-events-auto absolute bottom-16 left-3 z-10 hidden max-h-[45%] w-56 flex-col rounded-lg p-1 sm:flex"
     >
       <Button

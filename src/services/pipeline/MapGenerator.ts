@@ -6,6 +6,7 @@ import {
   TTerrainOverride,
 } from 'src/types/global';
 import { buildGeopolitics } from 'src/services/geopolitics';
+import { buildDemography } from 'src/services/geopolitics/demography';
 import { buildPopulation } from 'src/services/geopolitics/population';
 import { buildHydrology } from 'src/services/hydrology';
 import { buildTopography } from 'src/services/terrain/buildTopography';
@@ -157,7 +158,11 @@ export class MapGenerator {
     }
 
     onStage?.('geopolitics');
-    const geopolitics = buildGeopolitics({ mesh: population, seed, nationCount });
+    // Borders are drawn on settlement scores; only then are they turned into numbers of people
+    const geopolitics = buildDemography(
+      buildGeopolitics({ mesh: population, seed, nationCount }),
+      seed
+    );
 
     const result: TGenerationStages = {
       mesh,

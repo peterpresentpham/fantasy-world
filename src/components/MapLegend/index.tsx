@@ -9,9 +9,13 @@ import { buildLegend } from 'src/services/utils/legend';
 import { detectViewPreset } from 'src/services/utils/viewPreset';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { useUiStore } from 'src/store/uiStore';
+import useCultureLegendMesh from 'src/hooks/useCultureLegendMesh';
+import useI18n from 'src/hooks/useI18n';
+import TechFieldSelect from './TechFieldSelect';
 
 /** Explains the colours of the current view. Hidden when the layers were mixed by hand. */
 export default function MapLegend() {
+  const { t } = useI18n();
   const avoidSheet = useSheetAvoidance();
   const { mesh } = useMapContext();
   const displaySettings = useMapExplorerStore((s) => s.displaySettings);
@@ -23,13 +27,17 @@ export default function MapLegend() {
   useEffect(() => {
     if (window.matchMedia('(max-width: 639px)').matches) setOpen(false);
   }, [setOpen]);
-  const legend = useMemo(() => (preset ? buildLegend(preset.id, mesh) : null), [preset, mesh]);
+  const legendMesh = useCultureLegendMesh(mesh, preset?.id ?? null);
+  const legend = useMemo(
+    () => (preset ? buildLegend(preset.id, legendMesh, t) : null),
+    [preset, legendMesh, t]
+  );
 
   if (!preset || !legend) return null;
 
   return (
     <section
-      aria-label="Map legend"
+      aria-label={t.legend.title}
       className={`fantasy-glass-strong pointer-events-auto absolute right-3 bottom-3 z-10 flex max-h-[60%] w-44 flex-col rounded-lg p-1 ${avoidSheet}`}
     >
       <Button
@@ -40,14 +48,15 @@ export default function MapLegend() {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {preset.label}
+        {t.views[preset.id].label}
         {open ? <ChevronDown /> : <ChevronUp />}
       </Button>
       {open && (
         <div className="min-h-0 overflow-y-auto px-2 pb-2">
           <p className="text-muted-foreground mb-2 text-[11px] leading-snug">
-            {preset.description}
+            {t.views[preset.id].description}
           </p>
+          {preset.id === 'technology' && <TechFieldSelect />}
           {legend.kind === 'swatches' ? (
             <ul className="space-y-1">
               {legend.items.map((item) => (

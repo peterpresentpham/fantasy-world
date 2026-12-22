@@ -10,7 +10,7 @@ import {
   TSettlement,
 } from 'src/services/rendering/mapSymbols';
 import { TCell, TDisplaySettings, TMesh, TPoint } from 'src/types/global';
-import { TRuin } from 'src/types/lore';
+import { THolySite, TRuin } from 'src/types/lore';
 import { isLandCell } from './borders';
 import { drawPlaceName, getMapFontFamily } from './text';
 
@@ -178,6 +178,38 @@ export function drawRuins(
       context.lineTo(x + (left + 0.4) * size, y + size * 0.55);
       context.closePath();
     }
+    context.fill();
+    context.stroke();
+  }
+  context.restore();
+}
+
+/** A rayed sun where a faith was founded, in the colour of that faith. */
+export function drawHolySites(
+  context: CanvasRenderingContext2D,
+  cells: TCell[],
+  sites: THolySite[],
+  style: TMapStyle,
+  detailScale: number
+) {
+  const size = 5.5 * detailScale;
+  context.save();
+  context.strokeStyle = style.id === 'antique' ? style.coast.color : '#111827';
+  context.lineJoin = 'round';
+  context.lineWidth = size * 0.18;
+  for (const { cellId, color } of sites) {
+    const [x, y] = cells[cellId].site;
+    context.beginPath();
+    for (let point = 0; point < 16; point += 1) {
+      const angle = (point / 16) * Math.PI * 2 - Math.PI / 2;
+      const radius = point % 2 === 0 ? size : size * 0.5;
+      const px = x + Math.cos(angle) * radius;
+      const py = y + Math.sin(angle) * radius;
+      if (point === 0) context.moveTo(px, py);
+      else context.lineTo(px, py);
+    }
+    context.closePath();
+    context.fillStyle = color;
     context.fill();
     context.stroke();
   }

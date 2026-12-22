@@ -10,14 +10,17 @@ import { useUiStore } from 'src/store/uiStore';
 import useEthnicStatistic from 'src/hooks/useEthnicStatistic';
 import useNationStatistic from 'src/hooks/useNationStatistic';
 import { formatPopulation } from 'src/services/utils';
+import { fill, formatNumber } from 'src/services/utils/i18n';
 import EthnicDetail from './EthnicDetail';
 import EthnicSelector from './EthnicSelector';
 import NationDetail from './NationDetail';
 import NationSelector from './NationSelector';
+import useI18n from 'src/hooks/useI18n';
 
 type TView = 'nation' | 'ethnic';
 
 export default function CellDetailPanel() {
+  const { locale, t } = useI18n();
   const { mesh } = useMapContext();
   const open = useUiStore((s) => s.detailOpen);
   const nationId = useUiStore((s) => s.detailNationId);
@@ -58,15 +61,15 @@ export default function CellDetailPanel() {
   if (!open || (!hasNation && !hasEthnic)) return null;
 
   const views: { key: TView; label: string; available: boolean }[] = [
-    { key: 'nation', label: 'Nation', available: hasNation },
-    { key: 'ethnic', label: 'Ethnic', available: hasEthnic },
+    { key: 'nation', label: t.detail.nation, available: hasNation },
+    { key: 'ethnic', label: t.detail.ethnic, available: hasEthnic },
   ];
 
   const availableViews = views.filter((v) => v.available);
 
   return (
     <aside
-      aria-label={view === 'nation' ? 'Nation details' : 'Ethnic group details'}
+      aria-label={view === 'nation' ? t.detail.nationDetails : t.detail.ethnicDetails}
       className="fantasy-glass-strong animate-in slide-in-from-bottom sm:slide-in-from-right fixed inset-x-0 bottom-0 z-40 flex max-h-[60dvh] w-full flex-col rounded-t-2xl border-t shadow-2xl duration-200 sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[28rem] sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l lg:static lg:z-auto lg:shrink-0 lg:shadow-none"
     >
       <div className="flex min-h-0 flex-1 flex-col">
@@ -81,8 +84,11 @@ export default function CellDetailPanel() {
                   onSelect={setSelectedNationId}
                 />
                 <p className="text-foreground text-sm">
-                  Nation #{nation.id} · {nationData.cells.length.toLocaleString()} cells ·{' '}
-                  {formatPopulation(nationData.population)} people
+                  {fill(t.detail.nationLine, {
+                    id: nation.id,
+                    cells: formatNumber(nationData.cells.length, locale),
+                    people: formatPopulation(nationData.population, locale),
+                  })}
                 </p>
               </>
             )}
@@ -94,8 +100,11 @@ export default function CellDetailPanel() {
                   onSelect={setSelectedEthnicId}
                 />
                 <p className="text-foreground text-sm">
-                  Ethnic #{ethnicData.ethnics.id} · {ethnicData.ethnicCells.length.toLocaleString()}{' '}
-                  cells · {formatPopulation(ethnicData.totalPopulation)} people
+                  {fill(t.detail.ethnicLine, {
+                    id: ethnicData.ethnics.id,
+                    cells: formatNumber(ethnicData.ethnicCells.length, locale),
+                    people: formatPopulation(ethnicData.totalPopulation, locale),
+                  })}
                 </p>
               </>
             )}
@@ -120,7 +129,7 @@ export default function CellDetailPanel() {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={expanded ? 'Show less' : 'Show more'}
+                aria-label={expanded ? t.detail.showLess : t.detail.showMore}
                 aria-expanded={expanded}
                 onClick={() => setExpanded(!expanded)}
               >
@@ -131,7 +140,7 @@ export default function CellDetailPanel() {
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Close details"
+              aria-label={t.detail.close}
               onClick={closeDetail}
             >
               <XIcon />

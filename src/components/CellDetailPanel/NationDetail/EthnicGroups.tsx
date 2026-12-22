@@ -5,6 +5,9 @@ import BlurCard from 'src/components/BlurCard';
 import ChartTagList from 'src/components/charts/ChartTagList';
 import ChartToolbar from 'src/components/charts/ChartToolbar';
 import { TNationEthnicData } from 'src/hooks/useNationStatistic';
+import useI18n from 'src/hooks/useI18n';
+import { fill, formatDecimal, formatNumber } from 'src/services/utils/i18n';
+import { TLocale, TMessages } from 'src/types/i18n';
 import { formatPopulation, getNationColor } from 'src/services/utils';
 import { TBarChartData, TPieChartData } from 'src/types/global';
 import EthnicGroupChart from './EthnicGroupChart';
@@ -20,30 +23,31 @@ export type TEthnicChartOption =
   | 'pop-per-cell'
   | 'eco-per-person';
 
-const CHART_OPTIONS: { key: TEthnicChartOption; label: string }[] = [
-  { key: 'cells', label: 'Cells' },
-  { key: 'population', label: 'Population' },
-  { key: 'economy', label: 'Economy' },
-  { key: 'pop-per-cell', label: 'Pop / Cell' },
-  { key: 'eco-per-person', label: 'Eco / Person' },
+const CHART_OPTIONS: { key: TEthnicChartOption; label: keyof TMessages['charts'] }[] = [
+  { key: 'cells', label: 'area' },
+  { key: 'population', label: 'population' },
+  { key: 'economy', label: 'economy' },
+  { key: 'pop-per-cell', label: 'density' },
+  { key: 'eco-per-person', label: 'ecoPerPerson' },
 ];
 
-function formatValue(key: TEthnicChartOption, value: number): string {
+function formatValue(key: TEthnicChartOption, value: number, locale: TLocale): string {
   switch (key) {
     case 'population':
-      return formatPopulation(value);
+      return formatPopulation(value, locale);
     case 'economy':
-      return formatPopulation(value);
+      return formatPopulation(value, locale);
     case 'cells':
-      return value.toLocaleString();
+      return formatNumber(Math.round(value), locale);
     case 'pop-per-cell':
-      return value.toFixed(1);
+      return formatDecimal(value, 1, locale);
     case 'eco-per-person':
-      return value.toFixed(4);
+      return formatDecimal(value, 4, locale);
   }
 }
 
 export default function EthnicGroups({ ethnics }: TProps) {
+  const { locale, t } = useI18n();
   const [activeChart, setActiveChart] = useState<TEthnicChartOption>('cells');
   const [showData, setShowData] = useState(false);
 
@@ -67,14 +71,14 @@ export default function EthnicGroups({ ethnics }: TProps) {
       const color = getNationColor(item.id);
       cPie.push({
         label: item.name,
-        value: item.count,
+        value: item.area,
         color,
         cells: item.count,
         ethnicName: item.name,
       });
       pPie.push({ label: item.name, value: item.population, color, ethnicName: item.name });
       ePie.push({ label: item.name, value: item.economy, color, ethnicName: item.name });
-      ppc.push({ label: item.name, value: item.population / Math.max(1, item.count), color });
+      ppc.push({ label: item.name, value: item.population / Math.max(1, item.area), color });
       epp.push({ label: item.name, value: item.economy / Math.max(1, item.population), color });
     });
 
@@ -104,20 +108,20 @@ export default function EthnicGroups({ ethnics }: TProps) {
 
   if (ethnics.length === 0) {
     return (
-      <BlurCard title="Ethnic Groups">
-        <p className="text-muted-foreground py-2 text-center">No ethnic data in this nation.</p>
+      <BlurCard title={t.charts.ethnicGroups}>
+        <p className="text-muted-foreground py-2 text-center">{t.charts.noEthnics}</p>
       </BlurCard>
     );
   }
 
   return (
-    <BlurCard title="Ethnic Groups" containerProps={{ className: 'space-y-4' }}>
+    <BlurCard title={t.charts.ethnicGroups} containerProps={{ className: 'space-y-4' }}>
       <ChartTagList
         items={showData ? activeData : legend}
-        formatValue={showData ? (value) => formatValue(activeChart, value) : undefined}
+        formatValue={showData ? (value) => formatValue(activeChart, value, locale) : undefined}
       />
       <ChartToolbar
-        options={CHART_OPTIONS}
+        options={CHART_OPTIONS.map((option) => ({ ...option, label: t.charts[option.label] }))}
         activeKey={activeChart}
         onSelect={setActiveChart}
         showData={showData}

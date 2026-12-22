@@ -10,8 +10,10 @@ import {
 } from 'src/components/ui/select';
 import { SAMPLE_WORLDS } from 'src/configs/map/samples';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
+import useI18n from 'src/hooks/useI18n';
 
 export default function SampleWorldsSelect() {
+  const { t } = useI18n();
   const seed = useMapExplorerStore((s) => s.seed);
   const applyWorld = useMapExplorerStore((s) => s.applyWorld);
   const current = SAMPLE_WORLDS.find((sample) => sample.seed === seed)?.id ?? '';
@@ -24,14 +26,14 @@ export default function SampleWorldsSelect() {
         if (sample) applyWorld(sample);
       }}
     >
-      <SelectTrigger aria-label="Sample worlds" className="h-8 w-36 text-xs">
-        <SelectValue placeholder="Sample worlds" />
+      <SelectTrigger aria-label={t.toolbar.sampleWorlds} className="h-8 w-36 text-xs">
+        <SelectValue placeholder={t.toolbar.sampleWorlds} />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
           {SAMPLE_WORLDS.map((sample) => (
-            <SelectItem key={sample.id} value={sample.id} title={sample.description}>
-              {sample.name}
+            <SelectItem key={sample.id} value={sample.id} title={t.samples[sample.id].description}>
+              {t.samples[sample.id].name}
             </SelectItem>
           ))}
         </SelectGroup>

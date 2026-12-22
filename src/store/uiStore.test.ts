@@ -32,3 +32,24 @@ describe('map style of a visitor', () => {
     expect((await loadWith({ mapStyle: 'modern' })).mapStyle).toBe('modern');
   });
 });
+
+describe('language of a visitor', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function loadIn(languages: string[], saved: object | null) {
+    vi.stubGlobal('navigator', { languages });
+    return loadWith(saved);
+  }
+
+  it('follows the browser until the visitor picks one', async () => {
+    expect((await loadIn(['vi-VN'], null)).locale).toBe('vi');
+    expect((await loadIn(['en-GB'], null)).locale).toBe('en');
+    expect((await loadIn(['vi-VN'], { introSeen: true })).locale).toBe('vi');
+  });
+
+  it('keeps the language the visitor picked, whatever the browser says', async () => {
+    expect((await loadIn(['vi-VN'], { chosenLocale: 'en' })).locale).toBe('en');
+    expect((await loadIn(['en-US'], { chosenLocale: 'vi' })).locale).toBe('vi');
+    expect((await loadIn(['vi-VN'], { chosenLocale: 'fr' })).locale).toBe('vi');
+  });
+});

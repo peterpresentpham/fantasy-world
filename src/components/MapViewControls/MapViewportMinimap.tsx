@@ -3,10 +3,12 @@
 import { PointerEvent, useEffect, useRef } from 'react';
 import { visibleFraction } from 'src/services/utils/viewport';
 import { useViewportStore } from 'src/store/viewportStore';
+import useI18n from 'src/hooks/useI18n';
 
 const MINIMAP_WIDTH = 176;
 
 export default function MapViewportMinimap() {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const viewport = useViewportStore((s) => s.viewport);
   const frameSize = useViewportStore((s) => s.frameSize);
@@ -37,7 +39,7 @@ export default function MapViewportMinimap() {
   return (
     <div
       role="img"
-      aria-label="Map overview. Click or drag to move the view."
+      aria-label={t.zoom.overview}
       className="fantasy-glass-strong pointer-events-auto relative cursor-pointer touch-none overflow-hidden rounded-lg p-0"
       style={{ width: MINIMAP_WIDTH, height }}
       onPointerDown={(event) => {

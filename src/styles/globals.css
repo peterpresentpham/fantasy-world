@@ -76,6 +76,18 @@
   scrollbar-color: rgba(120, 90, 50, 0.5) rgba(120, 90, 50, 0.12);
 }
 
+/* Vietnamese: the usual fonts have no Vietnamese letters, so these take their place (app/layout.tsx).
+   The map's lettering reads --font-fell too. */
+:root[data-locale='vi'] {
+  --font-sans: var(--font-vn-sans);
+  --font-fell: var(--font-vn-serif);
+  --font-medieval: var(--font-vn-serif);
+}
+
+:root[data-locale='vi'] body {
+  font-family: var(--font-vn-mono), ui-monospace, monospace;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

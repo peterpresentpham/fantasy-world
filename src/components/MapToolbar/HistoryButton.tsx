@@ -5,8 +5,10 @@ import { Button } from 'src/components/ui/button';
 import { applyViewMode } from 'src/services/utils/viewPreset';
 import { useHistoryStore } from 'src/store/historyStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
+import useI18n from 'src/hooks/useI18n';
 
 export default function HistoryButton() {
+  const { t } = useI18n();
   const open = useHistoryStore((s) => s.open);
   const openTimeline = useHistoryStore((s) => s.openTimeline);
   const closeTimeline = useHistoryStore((s) => s.closeTimeline);
@@ -27,9 +29,9 @@ export default function HistoryButton() {
       type="button"
       variant={open ? 'default' : 'secondary'}
       size="icon"
-      aria-label="World history"
+      aria-label={t.toolbar.history}
       aria-pressed={open}
-      title="Watch how the nations rose and fell"
+      title={t.toolbar.historyTitle}
       onClick={toggle}
     >
       <Hourglass />

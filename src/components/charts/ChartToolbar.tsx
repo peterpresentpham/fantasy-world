@@ -3,6 +3,7 @@
 import { ListIcon, Table2Icon } from 'lucide-react';
 import { Button } from 'src/components/ui/button';
 import { ButtonGroup } from 'src/components/ui/button-group';
+import useI18n from 'src/hooks/useI18n';
 
 type TProps<TKey extends string> = {
   options: { key: TKey; label: string }[];
@@ -19,6 +20,7 @@ export default function ChartToolbar<TKey extends string>({
   showData,
   onToggleData,
 }: TProps<TKey>) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
       <ButtonGroup className="max-w-full flex-wrap justify-center">
@@ -36,6 +38,8 @@ export default function ChartToolbar<TKey extends string>({
       <Button
         size="xs"
         variant="ghost"
+        aria-label={showData ? t.charts.hideData : t.charts.showData}
+        aria-pressed={showData}
         onClick={onToggleData}
         className={showData ? 'text-info' : ''}
       >

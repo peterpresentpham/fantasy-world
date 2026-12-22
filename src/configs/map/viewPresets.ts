@@ -18,6 +18,9 @@ export const PRESET_MANAGED_LAYERS = [
   'ethnicBorders',
   'ethnicFill',
   'ethnicLabels',
+  'religion',
+  'belief',
+  'technology',
 ] as const satisfies readonly (keyof TDisplaySettings)[];
 
 export type TViewPresetId =
@@ -26,7 +29,10 @@ export type TViewPresetId =
   | 'political'
   | 'ethnic'
   | 'climate'
-  | 'population';
+  | 'population'
+  | 'religion'
+  | 'belief'
+  | 'technology';
 
 export type TViewPreset = {
   id: TViewPresetId;
@@ -72,6 +78,24 @@ export const VIEW_PRESETS: readonly TViewPreset[] = [
     label: 'Population',
     description: 'How many people live where',
     layers: ['population'],
+  },
+  {
+    id: 'religion',
+    label: 'Religion',
+    description: 'Organised faiths and how far they spread',
+    layers: ['biomeRelief', 'religion'],
+  },
+  {
+    id: 'belief',
+    label: 'Folk belief',
+    description: 'The old beliefs of each people',
+    layers: ['biomeRelief', 'belief'],
+  },
+  {
+    id: 'technology',
+    label: 'Technology',
+    description: 'How far each nation has come',
+    layers: ['biomeRelief', 'technology'],
   },
 ];
 

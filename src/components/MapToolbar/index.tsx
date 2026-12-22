@@ -14,6 +14,7 @@ import DailyChallenge from 'src/components/DailyChallenge';
 import { Button } from 'src/components/ui/button';
 import useDragPosition from 'src/hooks/useDragPosition';
 import useApplyTheme from 'src/hooks/useApplyTheme';
+import useDocumentLocale from 'src/hooks/useDocumentLocale';
 import useHasMounted from 'src/hooks/useHasMounted';
 import useIsMobile from 'src/hooks/useIsMobile';
 import useMapHotkeys from 'src/hooks/useMapHotkeys';
@@ -22,6 +23,7 @@ import { cn } from 'src/lib/utils';
 import { useDailyStore } from 'src/store/dailyStore';
 import { useUiStore } from 'src/store/uiStore';
 import DailyButton from './DailyButton';
+import LanguageToggle from './LanguageToggle';
 import HistoryButton from './HistoryButton';
 import LayerQuickToggles from './LayerQuickToggles';
 import MapStyleToggle from './MapStyleToggle';
@@ -33,13 +35,16 @@ import TopographyQuickSelect from './TopographyQuickSelect';
 import ShareButtons from './ShareButtons';
 import ThemeToggle from './ThemeToggle';
 import ViewModeSwitch from './ViewModeSwitch';
+import useI18n from 'src/hooks/useI18n';
 
 export default function MapToolbar() {
+  const { t } = useI18n();
   const mounted = useHasMounted();
   const isMobile = useIsMobile();
   useMapHotkeys();
   useApplyTheme();
   useWorldUrlSync();
+  useDocumentLocale();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const openConfig = useUiStore((s) => s.openConfig);
   const configOpen = useUiStore((s) => s.configOpen);
@@ -66,11 +71,15 @@ export default function MapToolbar() {
       )}
       style={position ? { left: position.x, top: position.y } : undefined}
     >
-      <div role="toolbar" aria-label="Map tools" className="flex min-w-0 items-start gap-2">
+      <div
+        role="toolbar"
+        aria-label={t.toolbar.mapTools}
+        className="flex min-w-0 items-start gap-2"
+      >
         <button
           type="button"
-          aria-label="Move toolbar"
-          title="Drag to move the toolbar"
+          aria-label={t.toolbar.moveToolbar}
+          title={t.toolbar.dragToMove}
           className="text-muted-foreground hover:text-foreground flex h-8 w-5 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
           {...dragHandlers}
         >
@@ -91,8 +100,8 @@ export default function MapToolbar() {
               type="button"
               variant="secondary"
               size="icon"
-              aria-label="Edit terrain"
-              title="Edit terrain"
+              aria-label={t.toolbar.editTerrain}
+              title={t.toolbar.editTerrain}
               onClick={() => openConfig('terrain')}
             >
               <Pencil />
@@ -101,13 +110,13 @@ export default function MapToolbar() {
               type="button"
               variant={advancedOpen ? 'default' : 'secondary'}
               size="sm"
-              aria-label="Advanced settings"
+              aria-label={t.toolbar.advancedSettings}
               aria-expanded={advancedOpen}
               aria-controls="advanced-settings"
-              title="Advanced settings"
+              title={t.toolbar.advancedSettings}
               onClick={() => setConfigOpen(!configOpen)}
             >
-              <SlidersHorizontal /> Advanced
+              <SlidersHorizontal /> {t.toolbar.advanced}
             </Button>
           </div>
         )}
@@ -115,13 +124,14 @@ export default function MapToolbar() {
         {!collapsed && <ShareButtons />}
         {!collapsed && <MapStyleToggle />}
         {!collapsed && <ThemeToggle />}
+        {!collapsed && <LanguageToggle />}
 
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="About this map"
-          title="About this map"
+          aria-label={t.toolbar.about}
+          title={t.toolbar.about}
           onClick={showIntro}
         >
           <CircleHelp />
@@ -131,9 +141,9 @@ export default function MapToolbar() {
           type="button"
           variant={collapsed ? 'secondary' : 'ghost'}
           size="icon"
-          aria-label={collapsed ? 'Expand toolbar' : 'Collapse toolbar'}
+          aria-label={collapsed ? t.toolbar.expandToolbar : t.toolbar.collapseToolbar}
           aria-expanded={!collapsed}
-          title={collapsed ? 'Show toolbar' : 'Hide toolbar'}
+          title={collapsed ? t.toolbar.showToolbar : t.toolbar.hideToolbar}
           onClick={() => setCollapsed(!collapsed)}
         >
           {collapsed ? <PanelTopOpen /> : <PanelTopClose />}

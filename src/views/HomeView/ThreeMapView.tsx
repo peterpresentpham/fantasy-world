@@ -3,8 +3,10 @@
 import { Orbit } from 'lucide-react';
 import { Button } from 'src/components/ui/button';
 import useThreeMap from 'src/hooks/useThreeMap';
+import useI18n from 'src/hooks/useI18n';
 
 export default function ThreeMapView() {
+  const { t } = useI18n();
   const { containerRef, isOrbiting, setOrbiting } = useThreeMap();
 
   return (
@@ -19,10 +21,10 @@ export default function ThreeMapView() {
         variant={isOrbiting ? 'default' : 'secondary'}
         className="absolute bottom-3 left-3 z-10"
         aria-pressed={isOrbiting}
-        title="Let the camera circle the world"
+        title={t.views3d.orbitTitle}
         onClick={() => setOrbiting(!isOrbiting)}
       >
-        <Orbit /> Auto camera
+        <Orbit /> {t.views3d.orbit}
       </Button>
     </>
   );

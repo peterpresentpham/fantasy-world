@@ -1,7 +1,7 @@
 import { NATION_COLORS } from 'src/configs/map/common';
 import { BIOME_CONFIG, LANDFORM_CONFIG } from 'src/configs/map/landform-biome';
 import { TCell, TDelaunayMesh, TDisplaySettings } from 'src/types/global';
-import { computeMiniMapBounds, getNationColor } from 'src/services/utils';
+import { computeMiniMapBounds, getEthnicColor, getNationColor } from 'src/services/utils';
 import { toEdgeKey } from 'src/services/utils/geometry';
 import { drawPolygon } from './canvas/shared';
 
@@ -125,7 +125,7 @@ export function selectNationMiniMapCells(
         const pId = cell.provinceId ?? 0;
         colorMap.set(cell.id, NATION_COLORS[Math.abs(pId) % NATION_COLORS.length]);
       } else if (displaySettings.ethnicFill) {
-        colorMap.set(cell.id, getNationColor(cell.ethnicId ?? 0));
+        colorMap.set(cell.id, getEthnicColor(mesh.ethnics, cell.ethnicId ?? 0));
       } else {
         colorMap.set(cell.id, '#3f3f46');
       }

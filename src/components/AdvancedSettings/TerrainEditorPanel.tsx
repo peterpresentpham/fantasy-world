@@ -4,8 +4,10 @@ import { LANDFORM_CONFIG } from 'src/configs/map/landform-biome';
 import { Button } from 'src/components/ui/button';
 import { useMapContext } from 'src/contexts/map.context';
 import { cn } from 'src/lib/utils';
+import { fill } from 'src/services/utils/i18n';
 import { TLandform } from 'src/types/global';
 import { useTerrainEditorStore } from 'src/store/terrainEditorStore';
+import useI18n from 'src/hooks/useI18n';
 
 const PAINTABLE_LANDFORMS: TLandform[] = [
   'mountain',
@@ -21,6 +23,7 @@ const PAINTABLE_LANDFORMS: TLandform[] = [
 ];
 
 export default function TerrainEditorPanel() {
+  const { t } = useI18n();
   const { editMode, selectedLandform, setEditMode, setSelectedLandform } = useTerrainEditorStore();
   const { clearTerrainPaints, applyTerrainEdits, activePaintCount, lockedPaintCount } =
     useMapContext();
@@ -41,10 +44,7 @@ export default function TerrainEditorPanel() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="fantasy-text-muted mb-2 text-xs">
-          Enable paint mode, then click or drag cells on the map to change their terrain. Hit
-          &ldquo;Apply&rdquo; to lock edits in — they will persist when you change other settings.
-        </p>
+        <p className="fantasy-text-muted mb-2 text-xs">{t.terrainEditor.help}</p>
         <Button
           type="button"
           variant={editMode ? 'default' : 'secondary'}
@@ -52,13 +52,13 @@ export default function TerrainEditorPanel() {
           className="w-full justify-center gap-2 py-2.5 text-sm"
         >
           <span aria-hidden="true">✏</span>
-          <span>{editMode ? 'Painting Active — Click to Disable' : 'Enable Paint Mode'}</span>
+          <span>{editMode ? t.terrainEditor.painting : t.terrainEditor.enable}</span>
         </Button>
       </div>
 
       <div>
         <p className="fantasy-text-muted mb-2 text-xs font-medium tracking-wide uppercase">
-          Terrain Type
+          {t.terrainEditor.terrainType}
         </p>
         <div className="grid grid-cols-2 gap-1.5">
           {PAINTABLE_LANDFORMS.map((lf) => {
@@ -84,7 +84,7 @@ export default function TerrainEditorPanel() {
                 <span className="text-base leading-none" aria-hidden="true">
                   {cfg.icon}
                 </span>
-                <span className="leading-tight">{cfg.label}</span>
+                <span className="leading-tight">{t.landform[lf]}</span>
               </Button>
             );
           })}
@@ -93,14 +93,13 @@ export default function TerrainEditorPanel() {
 
       {editMode && selectedLandform && (
         <p className="fantasy-glass fantasy-text-gold rounded-lg px-3 py-2 text-center text-xs">
-          Click or drag on the map to paint{' '}
-          <strong>{LANDFORM_CONFIG[selectedLandform].label}</strong>
+          {t.terrainEditor.paintHint} <strong>{t.landform[selectedLandform]}</strong>
         </p>
       )}
 
       {editMode && !selectedLandform && (
         <p className="fantasy-glass fantasy-text-muted rounded-lg px-3 py-2 text-center text-xs">
-          Select a terrain type above to start painting
+          {t.terrainEditor.pickHint}
         </p>
       )}
 
@@ -109,12 +108,12 @@ export default function TerrainEditorPanel() {
         <div className="flex gap-2 text-xs">
           {hasActivePaints && (
             <span className="fantasy-glass fantasy-text-gold rounded-md px-2 py-1">
-              {activePaintCount} unapplied
+              {fill(t.terrainEditor.unapplied, { count: activePaintCount })}
             </span>
           )}
           {hasLockedPaints && (
             <span className="fantasy-glass text-success rounded-md px-2 py-1">
-              {lockedPaintCount} locked
+              {fill(t.terrainEditor.locked, { count: lockedPaintCount })}
             </span>
           )}
         </div>
@@ -128,7 +127,7 @@ export default function TerrainEditorPanel() {
         disabled={!hasActivePaints}
         className="w-full justify-center py-2.5 text-sm font-semibold"
       >
-        Apply Terrain Edits
+        {t.terrainEditor.apply}
       </Button>
 
       <Button
@@ -138,7 +137,7 @@ export default function TerrainEditorPanel() {
         disabled={!hasActivePaints && !hasLockedPaints}
         className="w-full justify-center py-2 text-sm"
       >
-        Clear All Edits
+        {t.terrainEditor.clear}
       </Button>
     </div>
   );

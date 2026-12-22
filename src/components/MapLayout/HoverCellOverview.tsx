@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMapContext } from 'src/contexts/map.context';
 import { describeCell } from 'src/services/rendering/descriptors/describeCell';
+import useI18n from 'src/hooks/useI18n';
+import { fill } from 'src/services/utils/i18n';
 import { clamp } from 'src/services/utils/math';
 import { useDailyStore } from 'src/store/dailyStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
@@ -17,6 +19,7 @@ const TOOLTIP_DELAY_MS = 300;
 type TRow = { label: string; value: string; accent?: boolean };
 
 export default function HoverCellOverview() {
+  const { locale, t } = useI18n();
   const hoverIndex = useMapExplorerStore((s) => s.hoverIndex);
   const point = useMapExplorerStore((s) => s.hoverClientPoint);
   const cellDataEnabled = useMapExplorerStore((s) => s.displaySettings.cellData);
@@ -57,48 +60,53 @@ export default function HoverCellOverview() {
 
   const { cell, description } = useMemo(() => {
     const next = delayedIndex !== null && !isPlayingDaily ? mesh.cells[delayedIndex] : null;
-    if (next) return { cell: next, description: describeCell(next) };
+    if (next) return { cell: next, description: describeCell(next, t, locale) };
     return { cell: undefined, description: undefined };
     // `paintVersion`: cells are mutated in place while painting, so re-describe on each stroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [delayedIndex, isPlayingDaily, mesh, paintVersion]);
+  }, [delayedIndex, isPlayingDaily, mesh, paintVersion, t, locale]);
 
   const compactRows = useMemo<TRow[]>(
     () =>
       description
         ? [
-            { label: 'Terrain', value: description.terrainType, accent: true },
-            { label: 'Biome', value: description.biome, accent: true },
-            { label: 'Nation', value: description.nationId },
-            { label: 'Population', value: description.population, accent: true },
+            { label: t.cell.terrain, value: description.terrainType, accent: true },
+            { label: t.cell.biome, value: description.biome, accent: true },
+            { label: t.cell.nation, value: description.nationId },
+            { label: t.cell.population, value: description.population, accent: true },
           ]
         : [],
-    [description]
+    [description, t]
   );
 
   const extraRows = useMemo<TRow[]>(
     () =>
       description
         ? [
-            { label: 'Elevation', value: description.elevation },
-            { label: 'Temp', value: description.temperature },
-            { label: 'Precip', value: description.precipitation },
-            { label: 'Rain Shadow', value: description.rainShadow },
-            { label: 'River', value: description.riverState },
-            { label: 'Flow', value: description.flow },
-            { label: 'Suitability', value: description.suitability },
-            { label: 'Province', value: description.provinceId },
-            { label: 'Ethnic', value: description.ethnicId },
-            { label: 'Zone', value: description.zoneType },
+            { label: t.cell.elevation, value: description.elevation },
+            { label: t.cell.temp, value: description.temperature },
+            { label: t.cell.precip, value: description.precipitation },
+            { label: t.cell.rainShadow, value: description.rainShadow },
+            { label: t.cell.river, value: description.riverState },
+            { label: t.cell.flow, value: description.flow },
+            { label: t.cell.suitability, value: description.suitability },
+            { label: t.cell.province, value: description.provinceId },
+            { label: t.cell.ethnic, value: description.ethnicId },
+            { label: t.cell.zone, value: description.zoneType },
           ]
         : [],
-    [description]
+    [description, t]
   );
 
   const summary =
     description && cell
-      ? `Cell ${cell.id}: ${description.terrainType}, ${description.biome}, ${description.nationId}`
-      : 'Hover over the map to inspect a cell.';
+      ? fill(t.cell.summary, {
+          id: cell.id,
+          terrain: description.terrainType,
+          biome: description.biome,
+          nation: description.nationId,
+        })
+      : t.cell.idle;
 
   const height = expanded ? FULL_HEIGHT : COMPACT_HEIGHT;
   const style = useMemo(() => {
@@ -130,7 +138,7 @@ export default function HoverCellOverview() {
         <div className="pointer-events-none fixed z-1000000" style={style}>
           <div className="fantasy-glass-strong w-72 rounded-xl p-3 pb-2.5 shadow-2xl">
             <p className="fantasy-text-muted mb-2 text-xs font-bold tracking-wider uppercase">
-              CELL #{cell.id}
+              {fill(t.cell.title, { id: cell.id })}
             </p>
             <div className="flex flex-wrap gap-x-3 gap-y-1">
               {(expanded ? [...compactRows, ...extraRows] : compactRows).map((row) => (
@@ -145,9 +153,7 @@ export default function HoverCellOverview() {
                 </span>
               ))}
             </div>
-            {!expanded && (
-              <p className="fantasy-text-muted mt-2 text-[10px]">Hold Shift for details</p>
-            )}
+            {!expanded && <p className="fantasy-text-muted mt-2 text-[10px]">{t.cell.holdShift}</p>}
           </div>
         </div>
       )}

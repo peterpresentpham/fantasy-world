@@ -172,6 +172,8 @@ export interface TEthnic {
   id: number;
   name: string;
   coreCellId: number;
+  /** fixed colour of a region that stands for an ordered value, such as an era */
+  color?: string;
 }
 
 export interface TCell {
@@ -251,6 +253,10 @@ export interface TDisplaySettings {
   ethnicBorders: boolean;
   ethnicFill: boolean;
   ethnicLabels: boolean;
+  /** culture views: drawn as regions, like the peoples */
+  religion: boolean;
+  belief: boolean;
+  technology: boolean;
   labels: boolean;
   cellData: boolean;
 }

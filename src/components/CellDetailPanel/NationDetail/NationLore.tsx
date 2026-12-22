@@ -4,11 +4,13 @@ import BlurCard from 'src/components/BlurCard';
 import EventList from 'src/components/HistoryTimeline/EventList';
 import { PRESENT_YEAR } from 'src/configs/map/lore';
 import useFocusNation from 'src/hooks/useFocusNation';
+import { fill } from 'src/services/utils/i18n';
 import { applyViewMode } from 'src/services/utils/viewPreset';
 import { useHistoryStore } from 'src/store/historyStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { useUiStore } from 'src/store/uiStore';
 import { THistoryEvent, TNationLore } from 'src/types/lore';
+import useI18n from 'src/hooks/useI18n';
 
 type TProps = {
   lore: TNationLore;
@@ -18,6 +20,7 @@ type TProps = {
 
 /** Who rules a nation, what it believes, whom it fights and what it remembers. */
 export default function NationLore({ lore, events }: TProps) {
+  const { t } = useI18n();
   const openDetail = useUiStore((s) => s.openDetail);
   const openTimeline = useHistoryStore((s) => s.openTimeline);
   const focusNation = useFocusNation();
@@ -30,22 +33,22 @@ export default function NationLore({ lore, events }: TProps) {
   }
 
   return (
-    <section aria-label="Lore" className="space-y-3">
+    <section aria-label={t.detail.lore} className="space-y-3">
       <p className="font-heading text-base">{lore.legend}</p>
       <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
-        <BlurCard title="Ruler">
+        <BlurCard title={t.detail.ruler}>
           <p className="text-base font-medium">
             {ruler.title} {ruler.name}
           </p>
           <p className="text-muted-foreground text-xs">{ruler.epithet}</p>
         </BlurCard>
-        <BlurCard title="Faith">
+        <BlurCard title={t.culture.folkTitle}>
           <p className="text-base font-medium first-letter:uppercase">{religion.name}</p>
           <p className="text-muted-foreground text-xs">
-            Worships {religion.deity}. “{religion.tenet}”
+            {fill(t.detail.worships, { deity: religion.deity, tenet: religion.tenet })}
           </p>
         </BlurCard>
-        <BlurCard title="Rival">
+        <BlurCard title={t.detail.rival}>
           {rival ? (
             <>
               <button
@@ -61,12 +64,10 @@ export default function NationLore({ lore, events }: TProps) {
               <p className="text-muted-foreground text-xs">{rival.reason}</p>
             </>
           ) : (
-            <p className="text-muted-foreground text-xs">
-              None. The sea keeps every other nation away.
-            </p>
+            <p className="text-muted-foreground text-xs">{t.detail.noRival}</p>
           )}
         </BlurCard>
-        <BlurCard title="Ruins">
+        <BlurCard title={t.detail.ruins}>
           {ruins.length > 0 ? (
             <ul className="space-y-1.5">
               {ruins.map((ruin) => (
@@ -77,11 +78,11 @@ export default function NationLore({ lore, events }: TProps) {
               ))}
             </ul>
           ) : (
-            <p className="text-muted-foreground text-xs">No ruins are known here.</p>
+            <p className="text-muted-foreground text-xs">{t.detail.noRuins}</p>
           )}
         </BlurCard>
       </div>
-      <BlurCard title={`History, years ${lore.foundedYear} to ${PRESENT_YEAR}`}>
+      <BlurCard title={fill(t.detail.historyYears, { from: lore.foundedYear, to: PRESENT_YEAR })}>
         <EventList events={events} year={PRESENT_YEAR} onPick={showYear} />
       </BlurCard>
     </section>

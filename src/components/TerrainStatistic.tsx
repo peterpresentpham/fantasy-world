@@ -1,5 +1,7 @@
 import { BIOME_CONFIG, LANDFORM_CONFIG } from 'src/configs/map/landform-biome';
 import { TBiome, TLandform, TPieChartData } from 'src/types/global';
+import useI18n from 'src/hooks/useI18n';
+import { fill, formatNumber } from 'src/services/utils/i18n';
 import BlurCard from './BlurCard';
 import PieChart from './charts/PieChart';
 
@@ -14,7 +16,8 @@ interface TProps {
   title?: string;
 }
 
-export default function TerrainStatistic({ data, title = 'Terrain' }: TProps) {
+export default function TerrainStatistic({ data, title }: TProps) {
+  const { locale, t } = useI18n();
   const pieData: Array<TPieChartData & { type: string; cellCount: number; icon: string }> =
     data.map((item) => {
       const landformKey = item.terrain as TLandform;
@@ -25,7 +28,7 @@ export default function TerrainStatistic({ data, title = 'Terrain' }: TProps) {
       if (landform) {
         return {
           type: item.terrain,
-          label: landform.label,
+          label: t.landform[landformKey],
           value: item.percent,
           color: landform.color,
           cellCount: item.count,
@@ -36,7 +39,7 @@ export default function TerrainStatistic({ data, title = 'Terrain' }: TProps) {
       if (biome) {
         return {
           type: item.terrain,
-          label: biome.label,
+          label: t.biome[biomeKey],
           value: item.percent,
           color: biome.color,
           cellCount: item.count,
@@ -55,7 +58,7 @@ export default function TerrainStatistic({ data, title = 'Terrain' }: TProps) {
     });
 
   return (
-    <BlurCard title={title}>
+    <BlurCard title={title ?? t.ethnicDetail.terrain}>
       <div className="mt-2 flex justify-center">
         <PieChart
           data={pieData}
@@ -64,8 +67,12 @@ export default function TerrainStatistic({ data, title = 'Terrain' }: TProps) {
               <div className="font-semibold">
                 {tooltip.label} {tooltip.datum.icon}
               </div>
-              <div>Cells: {tooltip.datum.cellCount}</div>
-              <div>Percent: {tooltip.percent}%</div>
+              <div>
+                {fill(t.charts.cellsValue, {
+                  value: formatNumber(tooltip.datum.cellCount, locale),
+                })}
+              </div>
+              <div>{fill(t.ethnicDetail.percent, { value: tooltip.percent })}</div>
             </div>
           )}
         />

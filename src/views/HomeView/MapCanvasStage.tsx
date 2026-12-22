@@ -17,6 +17,7 @@ import { useTerrainEditorStore } from 'src/store/terrainEditorStore';
 import { useUiStore } from 'src/store/uiStore';
 import { useViewportStore } from 'src/store/viewportStore';
 import { useShallow } from 'zustand/react/shallow';
+import useI18n from 'src/hooks/useI18n';
 
 type TProps = {
   pan: ReturnType<typeof useMapViewport>;
@@ -30,6 +31,7 @@ function isShowingPast() {
 type TPending = { x: number; y: number; clientX: number; clientY: number; buttons: number };
 
 export default function MapCanvasStage({ pan }: TProps) {
+  const { t } = useI18n();
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const detailCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -208,7 +210,7 @@ export default function MapCanvasStage({ pan }: TProps) {
         className={`absolute inset-0 h-full w-full touch-none ${editMode && selectedLandform ? 'cursor-crosshair' : viewport.scale > 1 ? 'cursor-grab' : 'cursor-pointer'}`}
         role="img"
         aria-describedby="map-hover-description"
-        aria-label="Interactive fantasy world map. Click a cell to view its nation or ethnic group details."
+        aria-label={t.views3d.mapLabel}
         onPointerDown={pan.onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={pan.onPointerEnd}

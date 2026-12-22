@@ -12,15 +12,16 @@ import GenerateTab from './GenerateTab';
 import NationsPanel from './NationsPanel';
 import PalettePanel from './PalettePanel';
 import TerrainEditorPanel from './TerrainEditorPanel';
+import useI18n from 'src/hooks/useI18n';
 
-const TABS: readonly { value: TConfigPanel; label: string }[] = [
-  { value: 'generation', label: 'Generation' },
-  { value: 'display', label: 'Display' },
-  { value: 'nations', label: 'Nations' },
-  { value: 'ethnic', label: 'Ethnic' },
-  { value: 'terrain', label: 'Edit Terrain' },
-  { value: 'export', label: 'Export' },
-  { value: 'palette', label: 'Palette' },
+const TABS: readonly TConfigPanel[] = [
+  'generation',
+  'display',
+  'nations',
+  'ethnic',
+  'terrain',
+  'export',
+  'palette',
 ];
 
 const PANELS: Record<TConfigPanel, () => React.JSX.Element> = {
@@ -35,6 +36,7 @@ const PANELS: Record<TConfigPanel, () => React.JSX.Element> = {
 
 /** Advanced controls, shown as an expandable section attached to the map toolbar. */
 export default function AdvancedSettings() {
+  const { t } = useI18n();
   const resetToDefaults = useMapExplorerStore((s) => s.resetToDefaults);
   const activePanel = useUiStore((s) => s.configPanel);
   const setActivePanel = useUiStore((s) => s.setConfigPanel);
@@ -44,16 +46,16 @@ export default function AdvancedSettings() {
   return (
     <section
       id="advanced-settings"
-      aria-label="Advanced settings"
+      aria-label={t.toolbar.advancedSettings}
       className="border-border flex max-h-[calc(100dvh-10rem)] w-[min(26rem,calc(100vw-2rem))] flex-col self-center border-t pt-2"
     >
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-heading text-base">Advanced</h2>
+        <h2 className="font-heading text-base">{t.settings.title}</h2>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Close advanced settings"
+          aria-label={t.settings.close}
           onClick={() => setConfigOpen(false)}
         >
           <XIcon />
@@ -75,8 +77,8 @@ export default function AdvancedSettings() {
               resolves inconsistently — every trigger needs an explicit
               h-auto here to break the cycle. */}
           {TABS.map((tab) => (
-            <TabsTrigger key={tab.value} className="h-auto flex-none py-1.5" value={tab.value}>
-              {tab.label}
+            <TabsTrigger key={tab} className="h-auto flex-none py-1.5" value={tab}>
+              {t.settings.tabs[tab]}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -87,7 +89,7 @@ export default function AdvancedSettings() {
         onClick={resetToDefaults}
         className="mt-1 w-full shrink-0 rounded-xl px-4 py-2"
       >
-        Reset to Default Config
+        {t.settings.reset}
       </Button>
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
         <ActivePanel />

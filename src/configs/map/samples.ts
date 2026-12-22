@@ -1,7 +1,8 @@
+import { EN_MESSAGES } from 'src/configs/i18n/en';
 import { TTopography } from 'src/types/global';
 
 export type TSampleWorld = {
-  id: string;
+  id: keyof typeof EN_MESSAGES.samples;
   name: string;
   description: string;
   seed: string;

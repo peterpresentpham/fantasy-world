@@ -1,9 +1,11 @@
 'use client';
 
+import { fill } from 'src/services/utils/i18n';
 import { arc as d3Arc, pie as d3Pie } from 'd3-shape';
 import { type ReactNode, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TBaseChartData, TPieChartData } from 'src/types/global';
+import useI18n from 'src/hooks/useI18n';
 
 const INNER_RADIUS_RATIO = 0.55;
 
@@ -20,6 +22,7 @@ type TProps<T extends TPieChartData> = TBaseChartData & {
 };
 
 export default function PieChart<T extends TPieChartData>(params: TProps<T>) {
+  const { t } = useI18n();
   const { data, width = 300, height = 300, renderTooltip } = params;
   const radius = width / 2;
 
@@ -87,7 +90,7 @@ export default function PieChart<T extends TPieChartData>(params: TProps<T>) {
             ) : (
               <>
                 <div className="font-semibold">{tooltip.data.label}</div>
-                <div>Value: {tooltip.data.value}</div>
+                <div>{fill(t.ethnicDetail.value, { value: tooltip.data.value })}</div>
                 <div>{tooltip.data.percent}%</div>
               </>
             )}

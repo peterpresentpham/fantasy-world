@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { cellAreaKm2 } from 'src/services/geopolitics/demography';
 import { toPercent } from 'src/services/utils';
 import { TCell, TDelaunayMesh, TNation, TTerranStatisticData } from 'src/types/global';
 
@@ -8,6 +9,8 @@ export type TNationEthnicData = {
   id: number;
   name: string;
   count: number;
+  /** land of this people in the nation, km² */
+  area: number;
   percent: number;
   population: number;
   economy: number;
@@ -19,6 +22,8 @@ export type TNationProvinceData = {
   population: number;
   economy: number;
   cellCount: number;
+  /** km² */
+  area: number;
 };
 
 export type TNationData = {
@@ -52,6 +57,8 @@ export default function useNationStatistic(
       const ethnicCounts = new Map<number, number>();
       const ethnicPopulation = new Map<number, number>();
       const ethnicEconomy = new Map<number, number>();
+      const ethnicArea = new Map<number, number>();
+      const provinceArea = new Map<number, number>();
       let population = 0;
       let economy = 0;
 
@@ -64,6 +71,7 @@ export default function useNationStatistic(
         biomeCounts.set(cell.biome, (biomeCounts.get(cell.biome) || 0) + 1);
         population += cell.population;
         economy += cell.economy;
+        const area = cellAreaKm2(cell);
         if (cell.ethnicId !== null) {
           ethnicCounts.set(cell.ethnicId, (ethnicCounts.get(cell.ethnicId) || 0) + 1);
           ethnicPopulation.set(
@@ -71,8 +79,10 @@ export default function useNationStatistic(
             (ethnicPopulation.get(cell.ethnicId) || 0) + cell.population
           );
           ethnicEconomy.set(cell.ethnicId, (ethnicEconomy.get(cell.ethnicId) || 0) + cell.economy);
+          ethnicArea.set(cell.ethnicId, (ethnicArea.get(cell.ethnicId) || 0) + area);
         }
         if (cell.provinceId !== null) {
+          provinceArea.set(cell.provinceId, (provinceArea.get(cell.provinceId) || 0) + area);
           provincePopulationMap.set(
             cell.provinceId,
             (provincePopulationMap.get(cell.provinceId) || 0) + cell.population
@@ -111,6 +121,7 @@ export default function useNationStatistic(
           id,
           name: ethnicNameById.get(id) || `Ethnic #${id}`,
           count,
+          area: ethnicArea.get(id) || 0,
           percent: toPercent(count, cells.length),
           population: ethnicPopulation.get(id) || 0,
           economy: ethnicEconomy.get(id) || 0,
@@ -125,6 +136,7 @@ export default function useNationStatistic(
           population,
           economy: provinceEconomyMap.get(id) || 0,
           cellCount: provinceCellCountMap.get(id) || 0,
+          area: provinceArea.get(id) || 0,
         }))
         .sort((a, b) => a.id - b.id);
 

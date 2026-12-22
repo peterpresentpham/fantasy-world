@@ -1,5 +1,7 @@
 import { NATION_COLORS } from 'src/configs/map/common';
-import { TCell } from 'src/types/global';
+import { TCell, TEthnic } from 'src/types/global';
+import { TLocale } from 'src/types/i18n';
+import { formatNumber } from './i18n';
 
 export function toPercent(count: number, total: number) {
   return parseFloat(((count / Math.max(1, total)) * 100).toFixed(2));
@@ -29,8 +31,8 @@ export function sortDescStable<T extends { score: number; cellId: number }>(item
   return items;
 }
 
-export function formatPopulation(value: number) {
-  return new Intl.NumberFormat('en-US').format(Math.round(value));
+export function formatPopulation(value: number, locale: TLocale = 'en') {
+  return formatNumber(Math.round(value), locale);
 }
 
 export function getRiverStrokeWidth(cell: TCell) {
@@ -72,4 +74,17 @@ export function getNationColor(nationId: number | null): string {
   if (nationId === null) return '#334155';
   const paletteIndex = Math.abs(nationId) % NATION_COLORS.length;
   return NATION_COLORS[paletteIndex];
+}
+
+const regionColorCache = new WeakMap<TEthnic[], Map<number, string>>();
+
+/** Colour of an ethnic region: its own fixed colour if it has one, else the palette's. */
+export function getEthnicColor(ethnics: TEthnic[], ethnicId: number | null): string {
+  let colors = regionColorCache.get(ethnics);
+  if (!colors) {
+    colors = new Map();
+    for (const region of ethnics) if (region.color) colors.set(region.id, region.color);
+    regionColorCache.set(ethnics, colors);
+  }
+  return (ethnicId !== null && colors.get(ethnicId)) || getNationColor(ethnicId);
 }

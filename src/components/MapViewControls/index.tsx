@@ -8,8 +8,10 @@ import { MAX_ZOOM } from 'src/configs/map/viewport';
 import { useHistoryStore } from 'src/store/historyStore';
 import { useViewportStore } from 'src/store/viewportStore';
 import MapViewportMinimap from './MapViewportMinimap';
+import useI18n from 'src/hooks/useI18n';
 
 export default function MapViewControls() {
+  const { t } = useI18n();
   const avoidSheet = useSheetAvoidance();
   const scale = useViewportStore((s) => s.viewport.scale);
   const frameSize = useViewportStore((s) => s.frameSize);
@@ -31,15 +33,15 @@ export default function MapViewControls() {
         </div>
       )}
       <ButtonGroup
-        aria-label="Zoom"
+        aria-label={t.zoom.group}
         className="fantasy-glass-strong pointer-events-auto rounded-lg p-1"
       >
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Zoom out"
-          title="Zoom out (-)"
+          aria-label={t.zoom.out}
+          title={t.zoom.outTitle}
           disabled={scale <= 1}
           onClick={() => zoomStep(-1)}
         >
@@ -49,8 +51,8 @@ export default function MapViewControls() {
           type="button"
           variant="ghost"
           size="sm"
-          aria-label="Reset zoom"
-          title="Reset zoom (0)"
+          aria-label={t.zoom.reset}
+          title={t.zoom.resetTitle}
           disabled={scale <= 1}
           onClick={reset}
         >
@@ -60,8 +62,8 @@ export default function MapViewControls() {
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Zoom in"
-          title="Zoom in (+)"
+          aria-label={t.zoom.in}
+          title={t.zoom.inTitle}
           disabled={scale >= MAX_ZOOM}
           onClick={() => zoomStep(1)}
         >

@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useMapContext } from 'src/contexts/map.context';
 import { formatPopulation, getNationColor } from 'src/services/utils';
+import useI18n from 'src/hooks/useI18n';
 
 type TEthnicPopulationRow = {
   id: number;
@@ -11,6 +12,7 @@ type TEthnicPopulationRow = {
 };
 
 export default function EthnicPanel() {
+  const { locale, t } = useI18n();
   const { mesh } = useMapContext();
 
   const rows = useMemo<TEthnicPopulationRow[]>(() => {
@@ -40,14 +42,12 @@ export default function EthnicPanel() {
           </div>
 
           <div className="mt-1 text-[11px]">
-            <span className="font-medium">Ethnic Population:</span>{' '}
-            {formatPopulation(row.totalPopulation)}
+            <span className="font-medium">{t.panels.ethnicPopulation}</span>{' '}
+            {formatPopulation(row.totalPopulation, locale)}
           </div>
         </div>
       ))}
-      {rows.length === 0 && (
-        <p className="fantasy-text-muted text-xs">No ethnic groups generated.</p>
-      )}
+      {rows.length === 0 && <p className="fantasy-text-muted text-xs">{t.panels.noEthnics}</p>}
     </div>
   );
 }

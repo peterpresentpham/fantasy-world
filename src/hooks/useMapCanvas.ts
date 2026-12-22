@@ -5,6 +5,11 @@ import { useMapContext } from 'src/contexts/map.context';
 import { PRESENT_YEAR } from 'src/configs/map/lore';
 import useMapFont from 'src/hooks/useMapFont';
 import useWorldLore from 'src/hooks/useWorldLore';
+import {
+  createCultureMesh,
+  getCultureNames,
+  getCultureView,
+} from 'src/services/culture/cultureMesh';
 import { createPastMesh } from 'src/services/lore/pastMesh';
 import { renderIsometric, renderTopDown, TTopDownInputs } from 'src/services/rendering';
 import { createLayerPlan } from 'src/services/rendering/canvas';
@@ -16,14 +21,16 @@ import {
 } from 'src/services/rendering/canvas/isometric';
 import { setupCanvas } from 'src/services/rendering/canvas/primitives';
 import { computeCellStats } from 'src/services/rendering/canvas/stats';
-import { getPlainNationDisplay } from 'src/services/utils/viewPreset';
+import { getPastDisplay, getPlainNationDisplay } from 'src/services/utils/viewPreset';
 import { useDailyStore } from 'src/store/dailyStore';
 import { useHistoryStore } from 'src/store/historyStore';
 import { useLogisticsGameStore } from 'src/store/logisticsGameStore';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
+import { getEthnicColor } from 'src/services/utils';
 import { useUiStore } from 'src/store/uiStore';
 import { useViewportStore } from 'src/store/viewportStore';
 import { useShallow } from 'zustand/react/shallow';
+import useI18n from './useI18n';
 
 type TProps = {
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -45,6 +52,7 @@ export default function useMapCanvas({ canvasRef }: TProps) {
     }))
   );
   const styleId = useUiStore((s) => s.mapStyle);
+  const { t } = useI18n();
   const fontReady = useMapFont();
   const { mesh: presentMesh, worldSeed: seed, seaLevel, paintVersion } = useMapContext();
   const lore = useWorldLore();
@@ -56,14 +64,31 @@ export default function useMapCanvas({ canvasRef }: TProps) {
     historyYear < PRESENT_YEAR &&
     !presentSettings.isometric &&
     !presentSettings.threeDim;
-  const mesh = useMemo(
-    () => (isPast && lore ? createPastMesh(presentMesh, lore.history, historyYear) : presentMesh),
+  const timeMesh = useMemo(
+    () => (isPast && lore ? createPastMesh(presentMesh, lore, historyYear) : presentMesh),
     [isPast, lore, presentMesh, historyYear]
   );
-  const displaySettings = useMemo(
-    () => (isPast || dailyGame ? getPlainNationDisplay(presentSettings) : presentSettings),
-    [isPast, dailyGame, presentSettings]
+  // Faiths, beliefs and eras are drawn as regions, the way the peoples are
+  const cultureView = dailyGame || !lore ? null : getCultureView(presentSettings);
+  const techField = useUiStore((s) => s.techField);
+  const mesh = useMemo(
+    () =>
+      cultureView && lore
+        ? createCultureMesh(
+            timeMesh,
+            lore.culture,
+            cultureView,
+            isPast ? historyYear : PRESENT_YEAR,
+            getCultureNames(t.culture, techField)
+          )
+        : timeMesh,
+    [cultureView, lore, timeMesh, isPast, historyYear, t, techField]
   );
+  const displaySettings = useMemo(() => {
+    if (dailyGame) return getPlainNationDisplay(presentSettings);
+    const settings = isPast ? getPastDisplay(presentSettings) : presentSettings;
+    return cultureView ? { ...settings, ethnicFill: true, ethnicBorders: true } : settings;
+  }, [isPast, dailyGame, presentSettings, cultureView]);
   const logisticsEnabled = routeEnabled && !isPast && !dailyGame;
   const { cells, width, height, nations, ethnics } = mesh;
   const isIso = displaySettings.isometric;
@@ -82,8 +107,8 @@ export default function useMapCanvas({ canvasRef }: TProps) {
     [presentMesh, paintVersion]
   );
   const landCells = useMemo(
-    () => (isPast ? cells.filter((c) => isLandCell(c)) : presentLand),
-    [isPast, cells, presentLand]
+    () => (isPast || cultureView ? cells.filter((c) => isLandCell(c)) : presentLand),
+    [isPast, cultureView, cells, presentLand]
   );
 
   const ruins = useMemo(() => {
@@ -93,6 +118,18 @@ export default function useMapCanvas({ canvasRef }: TProps) {
     const fallen = lostRealms.filter(({ fallenYear }) => fallenYear <= historyYear);
     return lore.ruins.filter(({ cellId }) => fallen.some((r) => r.capitalCellId === cellId));
   }, [lore, isPast, historyYear]);
+
+  // Each faith founded by the year shown, marked at its holy city
+  const holySites = useMemo(() => {
+    if (!lore || cultureView !== 'religion') return [];
+    const year = isPast ? historyYear : PRESENT_YEAR;
+    return lore.culture.religions
+      .filter(({ foundedYear }) => foundedYear <= year)
+      .map(({ id, holyCellId }) => ({
+        cellId: holyCellId,
+        color: getEthnicColor(mesh.ethnics, id),
+      }));
+  }, [lore, cultureView, isPast, historyYear, mesh.ethnics]);
 
   const layerPlan = useMemo(
     () => createLayerPlan(displaySettings, cells.length),
@@ -114,9 +151,10 @@ export default function useMapCanvas({ canvasRef }: TProps) {
     [waterCells, isIso]
   );
 
+  // Colours of a past year are measured against today, so the land fills up as the years go by
   const mapCellStats = useMemo(
-    () => computeCellStats(displaySettings, landCells),
-    [displaySettings, landCells]
+    () => computeCellStats(displaySettings, presentLand),
+    [displaySettings, presentLand]
   );
 
   const topDownInputs = useMemo<TTopDownInputs>(
@@ -125,6 +163,7 @@ export default function useMapCanvas({ canvasRef }: TProps) {
       landCells,
       present: { mesh: presentMesh, landCells: presentLand },
       ruins,
+      holySites,
       isPast,
       hidesPlaces: dailyGame !== null,
       displaySettings,
@@ -137,6 +176,7 @@ export default function useMapCanvas({ canvasRef }: TProps) {
       seaLevel,
       seed,
       styleId,
+      messages: t,
     }),
     [
       mesh,
@@ -144,6 +184,7 @@ export default function useMapCanvas({ canvasRef }: TProps) {
       presentMesh,
       presentLand,
       ruins,
+      holySites,
       isPast,
       dailyGame,
       displaySettings,
@@ -156,6 +197,7 @@ export default function useMapCanvas({ canvasRef }: TProps) {
       seaLevel,
       seed,
       styleId,
+      t,
     ]
   );
 

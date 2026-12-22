@@ -1,7 +1,7 @@
 import { computeBorderFade, REGION_WASH } from 'src/services/rendering/borderFade';
 import { labelCells } from 'src/services/rendering/regions';
 import { extendColors, rasterizeCellColors } from 'src/services/rendering/terrainRaster';
-import { getNationColor } from 'src/services/utils';
+import { getEthnicColor, getNationColor } from 'src/services/utils';
 import { TCell, TDelaunayMesh } from 'src/types/global';
 import { isLandCell } from './borders';
 import { getMapGeometry, TMapGeometry } from './geometry';
@@ -67,7 +67,8 @@ export function drawRegionTint(
   if (!layerContext) return;
   layerContext.setTransform(context.getTransform());
   for (const [regionId, fill] of regions) {
-    layerContext.fillStyle = getNationColor(regionId);
+    layerContext.fillStyle =
+      kind === 'nation' ? getNationColor(regionId) : getEthnicColor(mesh.ethnics, regionId);
     layerContext.fill(fill, 'evenodd');
   }
   layerContext.globalCompositeOperation = 'destination-in';

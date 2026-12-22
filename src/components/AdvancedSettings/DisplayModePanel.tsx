@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { Input } from 'src/components/ui/input';
+import useI18n from 'src/hooks/useI18n';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 
 type TLayerToggleProps = {
@@ -42,117 +43,118 @@ function ToggleGroup({ legend, children }: TGroupProps) {
 
 export default function DisplayModePanel() {
   const { displaySettings, setDisplayLayer } = useMapExplorerStore();
+  const { t } = useI18n();
 
   return (
     <div className="space-y-4">
-      <ToggleGroup legend="Terrain & View">
+      <ToggleGroup legend={t.display.terrainView}>
         <LayerToggle
-          label="Landform"
+          label={t.display.landform}
           checked={displaySettings.landform}
           onChange={(checked) => setDisplayLayer('landform', checked)}
         />
         <LayerToggle
-          label="Landform 2.5D"
+          label={t.display.landformRelief}
           checked={displaySettings.landformRelief}
           onChange={(checked) => setDisplayLayer('landformRelief', checked)}
         />
         <LayerToggle
-          label="Biome"
+          label={t.display.biome}
           checked={displaySettings.biome}
           onChange={(checked) => setDisplayLayer('biome', checked)}
         />
         <LayerToggle
-          label="Biome 2.5D"
+          label={t.display.biomeRelief}
           checked={displaySettings.biomeRelief}
           onChange={(checked) => setDisplayLayer('biomeRelief', checked)}
         />
         <LayerToggle
-          label="Isometric 3D"
+          label={t.display.isometric}
           checked={displaySettings.isometric}
           onChange={(checked) => setDisplayLayer('isometric', checked)}
         />
         <LayerToggle
-          label="3D (Three.js)"
+          label={t.display.threeDim}
           checked={displaySettings.threeDim}
           onChange={(checked) => setDisplayLayer('threeDim', checked)}
         />
       </ToggleGroup>
 
-      <ToggleGroup legend="Climate & Data">
+      <ToggleGroup legend={t.display.climateData}>
         <LayerToggle
-          label="Population"
+          label={t.display.population}
           checked={displaySettings.population}
           onChange={(checked) => setDisplayLayer('population', checked)}
         />
         <LayerToggle
-          label="Temperature"
+          label={t.display.temperature}
           checked={displaySettings.temperature}
           onChange={(checked) => setDisplayLayer('temperature', checked)}
         />
         <LayerToggle
-          label="Precipitation"
+          label={t.display.precipitation}
           checked={displaySettings.precipitation}
           onChange={(checked) => setDisplayLayer('precipitation', checked)}
         />
         <LayerToggle
-          label="Rain Shadow"
+          label={t.display.rainShadow}
           checked={displaySettings.rainShadow}
           onChange={(checked) => setDisplayLayer('rainShadow', checked)}
         />
         <LayerToggle
-          label="Economy"
+          label={t.display.economy}
           checked={displaySettings.economy}
           onChange={(checked) => setDisplayLayer('economy', checked)}
         />
         <LayerToggle
-          label="Rivers"
+          label={t.display.rivers}
           checked={displaySettings.rivers}
           onChange={(checked) => setDisplayLayer('rivers', checked)}
         />
       </ToggleGroup>
 
-      <ToggleGroup legend="Political">
+      <ToggleGroup legend={t.display.political}>
         <LayerToggle
-          label="Nation Borders"
+          label={t.display.nationBorders}
           checked={displaySettings.nationBorders}
           onChange={(checked) => setDisplayLayer('nationBorders', checked)}
         />
         <LayerToggle
-          label="Nation Fill"
+          label={t.display.nationFill}
           checked={displaySettings.nationFill}
           onChange={(checked) => setDisplayLayer('nationFill', checked)}
         />
         <LayerToggle
-          label="Province Borders"
+          label={t.display.provinceBorders}
           checked={displaySettings.provinceBorders}
           disabled={!displaySettings.nationBorders}
           onChange={(checked) => setDisplayLayer('provinceBorders', checked)}
         />
         <LayerToggle
-          label="Ethnic Borders"
+          label={t.display.ethnicBorders}
           checked={displaySettings.ethnicBorders}
           onChange={(checked) => setDisplayLayer('ethnicBorders', checked)}
         />
         <LayerToggle
-          label="Ethnic Fill"
+          label={t.display.ethnicFill}
           checked={displaySettings.ethnicFill}
           onChange={(checked) => setDisplayLayer('ethnicFill', checked)}
         />
         <LayerToggle
-          label="Ethnic Labels"
+          label={t.display.ethnicLabels}
           checked={displaySettings.ethnicLabels}
           onChange={(checked) => setDisplayLayer('ethnicLabels', checked)}
         />
       </ToggleGroup>
 
-      <ToggleGroup legend="Overlays">
+      <ToggleGroup legend={t.display.overlays}>
         <LayerToggle
-          label="Labels"
+          label={t.display.labels}
           checked={displaySettings.labels}
           onChange={(checked) => setDisplayLayer('labels', checked)}
         />
         <LayerToggle
-          label="Cell Data"
+          label={t.display.cellData}
           checked={displaySettings.cellData}
           onChange={(checked) => setDisplayLayer('cellData', checked)}
         />

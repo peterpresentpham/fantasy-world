@@ -1,17 +1,21 @@
 'use client';
 
+import { fill } from 'src/services/utils/i18n';
+import { TMessages } from 'src/types/i18n';
 import { Route } from 'lucide-react';
 import { Button } from 'src/components/ui/button';
 import useLogisticsRoute from 'src/hooks/useLogisticsRoute';
 import { useLogisticsGameStore } from 'src/store/logisticsGameStore';
+import useI18n from 'src/hooks/useI18n';
 
-function hintFor(start: number | null, goal: number | null, distance: number) {
-  if (start === null) return 'Click a start point';
-  if (goal === null) return 'Now click a destination';
-  return `Route: ${distance} cells`;
+function hintFor(t: TMessages, start: number | null, goal: number | null, distance: number) {
+  if (start === null) return t.toolbar.routeStart;
+  if (goal === null) return t.toolbar.routeGoal;
+  return fill(t.toolbar.routeLength, { distance });
 }
 
 export default function RouteButton() {
+  const { t } = useI18n();
   useLogisticsRoute();
   const enabled = useLogisticsGameStore((s) => s.enabled);
   const setEnabled = useLogisticsGameStore((s) => s.setEnabled);
@@ -25,16 +29,16 @@ export default function RouteButton() {
         type="button"
         variant={enabled ? 'default' : 'secondary'}
         size="icon"
-        aria-label="Find a route"
+        aria-label={t.toolbar.findRoute}
         aria-pressed={enabled}
-        title="Find the cheapest route between two places"
+        title={t.toolbar.findRouteTitle}
         onClick={() => setEnabled(!enabled)}
       >
         <Route />
       </Button>
       {enabled && (
         <span role="status" className="text-muted-foreground text-xs">
-          {hintFor(startCellId, goalCellId, routeDistance)}
+          {hintFor(t, startCellId, goalCellId, routeDistance)}
         </span>
       )}
     </div>

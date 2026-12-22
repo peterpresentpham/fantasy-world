@@ -3,6 +3,7 @@
 import { HISTORY_EVENT_COLORS } from 'src/configs/map/lore';
 import { cn } from 'src/lib/utils';
 import { THistoryEvent } from 'src/types/lore';
+import useI18n from 'src/hooks/useI18n';
 
 type TProps = {
   events: THistoryEvent[];
@@ -12,8 +13,9 @@ type TProps = {
 };
 
 export default function EventList({ events, year, onPick }: TProps) {
+  const { t } = useI18n();
   return (
-    <ol aria-label="Events" className="max-h-48 space-y-0.5 overflow-y-auto">
+    <ol aria-label={t.timeline.events} className="max-h-48 space-y-0.5 overflow-y-auto">
       {events.map((event) => (
         <li key={`${event.year}:${event.title}`}>
           <button

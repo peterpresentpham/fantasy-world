@@ -4,8 +4,10 @@ import { Feather } from 'lucide-react';
 import { Button } from 'src/components/ui/button';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 import { useUiStore } from 'src/store/uiStore';
+import useI18n from 'src/hooks/useI18n';
 
 export default function MapStyleToggle() {
+  const { t } = useI18n();
   const mapStyle = useUiStore((s) => s.mapStyle);
   const setMapStyle = useUiStore((s) => s.setMapStyle);
   const isFlat = useMapExplorerStore(
@@ -18,9 +20,9 @@ export default function MapStyleToggle() {
       type="button"
       variant={isAntique && isFlat ? 'default' : 'ghost'}
       size="icon"
-      aria-label="Hand-drawn map"
+      aria-label={t.toolbar.handDrawn}
       aria-pressed={isAntique}
-      title={isFlat ? 'Draw the map in ink on old paper' : 'Switch to 2D to use the hand-drawn map'}
+      title={isFlat ? t.toolbar.handDrawnTitle : t.toolbar.handDrawnNeeds2d}
       disabled={!isFlat}
       onClick={() => setMapStyle(isAntique ? 'modern' : 'antique')}
     >

@@ -31,6 +31,24 @@ export function getPlainNationDisplay(current: TDisplaySettings): TDisplaySettin
   return { ...settings, provinceBorders: false, labels: true, rivers: true };
 }
 
+const PAST_VIEWS = ['population', 'religion', 'belief', 'technology'] as const;
+
+/**
+ * The map of a past year: the nations of that time, or, when the population or a culture view is
+ * shown, the people, faiths, beliefs or eras of that time.
+ */
+export function getPastDisplay(current: TDisplaySettings): TDisplaySettings {
+  const kept = PAST_VIEWS.find((id) => current[id]);
+  const preset = kept && VIEW_PRESETS.find(({ id }) => id === kept);
+  if (!preset) return getPlainNationDisplay(current);
+  return {
+    ...applyViewPreset(current, preset),
+    provinceBorders: false,
+    labels: true,
+    rivers: true,
+  };
+}
+
 export function getViewMode(settings: TDisplaySettings): TViewMode {
   if (settings.threeDim) return '3d';
   if (settings.isometric) return 'iso';

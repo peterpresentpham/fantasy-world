@@ -3,9 +3,12 @@ import BlurCard from 'src/components/BlurCard';
 import { Button } from 'src/components/ui/button';
 import { Input } from 'src/components/ui/input';
 import { DEFAULT_CONFIG } from 'src/configs/map/common';
+import useI18n from 'src/hooks/useI18n';
+import { fill } from 'src/services/utils/i18n';
 import { useMapExplorerStore } from 'src/store/mapExplorerStore';
 
 export default function CellCountPanel() {
+  const { t } = useI18n();
   const { cellCount, setCellCount, resetCounter } = useMapExplorerStore();
   const [draftCount, setDraftCount] = useState(String(cellCount));
   const [error, setError] = useState('');
@@ -24,7 +27,7 @@ export default function CellCountPanel() {
       nextValue > DEFAULT_CONFIG.maxCells
     ) {
       setError(
-        `Cell count must be an integer between ${DEFAULT_CONFIG.minCells} and ${DEFAULT_CONFIG.maxCells}.`
+        fill(t.generate.cellsError, { min: DEFAULT_CONFIG.minCells, max: DEFAULT_CONFIG.maxCells })
       );
       return;
     }
@@ -34,11 +37,13 @@ export default function CellCountPanel() {
   }
 
   return (
-    <BlurCard title="World Detail">
+    <BlurCard title={t.generate.worldDetail}>
       <div className="space-y-2">
         <label className="fantasy-text-muted text-xs">
-          Number of cells ({DEFAULT_CONFIG.minCells}-{DEFAULT_CONFIG.maxCells}). More cells give
-          finer coastlines but take longer to generate.
+          {fill(t.generate.cellsHelp, {
+            min: DEFAULT_CONFIG.minCells,
+            max: DEFAULT_CONFIG.maxCells,
+          })}
         </label>
         <div className="flex items-center gap-2">
           <Input
@@ -50,7 +55,7 @@ export default function CellCountPanel() {
             onChange={(event) => setDraftCount(event.target.value)}
           />
           <Button type="button" onClick={handleApplyCount} size="sm">
-            Apply
+            {t.generate.apply}
           </Button>
         </div>
         {error && <p className="text-destructive text-xs">{error}</p>}

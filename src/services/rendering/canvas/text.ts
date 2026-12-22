@@ -3,6 +3,8 @@ import { fitLabelCurve, largestPiece, TLabelCurve } from 'src/services/rendering
 import { clamp } from 'src/services/utils/math';
 import { TCell, TEthnic, TNation, TPoint, TRiver } from 'src/types/global';
 import { isLandCell } from './borders';
+import { fill } from 'src/services/utils/i18n';
+import { TMessages } from 'src/types/i18n';
 
 const MIN_REGION_CELLS = 12;
 /** Average glyph width of the map font, as a share of the font size. */
@@ -160,9 +162,15 @@ export function drawCurvedRegionNames(
 }
 
 /** River names come as "Thal-8 river"; on the map that reads better as "Thal River". */
-export function toMapRiverName(name: string) {
-  const [first, ...rest] = name.replace(/-\d+/, '').split(' ');
-  return [first, ...rest.map((word) => word.charAt(0).toUpperCase() + word.slice(1))].join(' ');
+/** "Glen-3 stream" → "Glen Stream" in English, "Suối Glen" in Vietnamese. */
+export function toMapRiverName(name: string, t: TMessages) {
+  const match = /^(\S+?)(?:-\d+)? (\S+)$/.exec(name);
+  if (!match) return name;
+  const [, prefix, kind] = match;
+  const word =
+    t.riverNames.kinds[kind as keyof TMessages['riverNames']['kinds']] ??
+    kind.charAt(0).toUpperCase() + kind.slice(1);
+  return fill(t.riverNames.name, { prefix, kind: word });
 }
 
 /** Writes river names along the longest rivers. */
@@ -170,7 +178,8 @@ export function drawRiverNames(
   context: CanvasRenderingContext2D,
   rivers: TRiver[],
   style: TMapStyle,
-  size: number
+  size: number,
+  t: TMessages
 ) {
   const { r, g, b } = style.river.wide;
   const textStyle: TTextStyle = {
@@ -189,6 +198,6 @@ export function drawRiverNames(
       const meanY = near.reduce((sum, [, py]) => sum + py, 0) / near.length;
       return [(x + meanX * 3) / 4, (y + meanY * 3) / 4 - size * 0.75];
     });
-    drawTextOnLine(context, toMapRiverName(river.name), line, textStyle);
+    drawTextOnLine(context, toMapRiverName(river.name, t), line, textStyle);
   }
 }

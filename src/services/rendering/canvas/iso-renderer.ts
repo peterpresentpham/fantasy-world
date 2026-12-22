@@ -12,7 +12,7 @@ import {
 } from 'src/services/rendering/canvas/heatmap';
 import { findSharedEdge, isoProjectCellPolygon } from 'src/services/rendering/canvas/isometric';
 import { drawPolygon } from 'src/services/rendering/canvas/shared';
-import { getNationColor } from 'src/services/utils';
+import { getEthnicColor, getNationColor } from 'src/services/utils';
 import { TCell, TCellStats, TDisplaySettings, TEthnic, TNation, TPoint } from 'src/types/global';
 
 type TGetPtFn = (px: number, py: number, elev: number) => TPoint;
@@ -141,7 +141,8 @@ export function renderIsoRegionFill(
   sortedLandCells: TCell[],
   getPoly: TGetPolyFn,
   isNationFill: boolean,
-  isEthnicFill: boolean
+  isEthnicFill: boolean,
+  ethnics: TEthnic[]
 ) {
   for (const cell of sortedLandCells) {
     const isoPoly = getPoly(cell.polygon, cell.elevation);
@@ -150,7 +151,7 @@ export function renderIsoRegionFill(
     if (isNationFill) {
       ctx.fillStyle = getNationColor(cell.nationId);
     } else if (isEthnicFill) {
-      ctx.fillStyle = getNationColor(cell.ethnicId);
+      ctx.fillStyle = getEthnicColor(ethnics, cell.ethnicId);
     }
     ctx.fill();
   }

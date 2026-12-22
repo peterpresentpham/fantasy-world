@@ -1,4 +1,6 @@
 import { TMesh } from 'src/types/global';
+import { TLocale } from 'src/types/i18n';
+import { formatNumber } from './i18n';
 import { createSeededRandom } from './math';
 
 export type TWorldSummary = {
@@ -63,7 +65,9 @@ export function buildWorldSummary(mesh: TMesh, seed: string): TWorldSummary {
   };
 }
 
-export function formatCount(value: number): string {
+export function formatCount(value: number, locale: TLocale = 'en'): string {
+  if (locale === 'vi')
+    return formatNumber(value, locale, { notation: 'compact', maximumFractionDigits: 1 });
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
   return String(Math.round(value));

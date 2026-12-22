@@ -1,8 +1,9 @@
 'use client';
 
 import { BIOME_CONFIG, LANDFORM_CONFIG } from 'src/configs/map/landform-biome';
+import useI18n from 'src/hooks/useI18n';
 
-function renderLegendItem(key: string, item: { label: string; icon: string; color: string }) {
+function renderLegendItem(key: string, label: string, item: { icon: string; color: string }) {
   return (
     <div
       key={key}
@@ -10,7 +11,7 @@ function renderLegendItem(key: string, item: { label: string; icon: string; colo
     >
       <div className="flex items-center gap-2">
         <span className="text-sm">{item.icon}</span>
-        <span className="font-medium">{item.label}</span>
+        <span className="font-medium">{label}</span>
       </div>
       <div className="flex items-center gap-2">
         <span className="fantasy-text-muted text-[10px]">{item.color}</span>
@@ -24,6 +25,7 @@ function renderLegendItem(key: string, item: { label: string; icon: string; colo
 }
 
 export default function PalettePanel() {
+  const { t } = useI18n();
   const landformEntries = Object.entries(LANDFORM_CONFIG);
   const biomeEntries = Object.entries(BIOME_CONFIG);
 
@@ -31,16 +33,26 @@ export default function PalettePanel() {
     <div className="space-y-4">
       <section className="space-y-2">
         <h3 className="fantasy-text-muted text-xs font-semibold tracking-wide uppercase">
-          Landform
+          {t.panels.landform}
         </h3>
         <div className="space-y-2">
-          {landformEntries.map(([key, item]) => renderLegendItem(`landform-${key}`, item))}
+          {landformEntries.map(([key, item]) =>
+            renderLegendItem(
+              `landform-${key}`,
+              t.landform[key as keyof typeof LANDFORM_CONFIG],
+              item
+            )
+          )}
         </div>
       </section>
       <section className="space-y-2">
-        <h3 className="fantasy-text-muted text-xs font-semibold tracking-wide uppercase">Biome</h3>
+        <h3 className="fantasy-text-muted text-xs font-semibold tracking-wide uppercase">
+          {t.panels.biome}
+        </h3>
         <div className="space-y-2">
-          {biomeEntries.map(([key, item]) => renderLegendItem(`biome-${key}`, item))}
+          {biomeEntries.map(([key, item]) =>
+            renderLegendItem(`biome-${key}`, t.biome[key as keyof typeof BIOME_CONFIG], item)
+          )}
         </div>
       </section>
     </div>

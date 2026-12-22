@@ -1,6 +1,8 @@
 'use client';
 
 import { TMapStyleId } from 'src/configs/map/mapStyles';
+import { detectLocale, isLocale } from 'src/services/utils/i18n';
+import { TLocale } from 'src/types/i18n';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -47,10 +49,16 @@ type TUiState = {
   theme: TTheme;
   /** how the flat map is drawn */
   mapStyle: TMapStyleId;
+  /** language on screen: the visitor's choice, else the browser's */
+  locale: TLocale;
+  /** language the visitor picked; null = follow the browser */
+  chosenLocale: TLocale | null;
   /** map legend expanded */
   legendOpen: boolean;
   /** world summary card expanded */
   summaryOpen: boolean;
+  /** technology field the technology map shows; null = the era */
+  techField: number | null;
   /** pixels inside the map area; null = default (centered at the top) */
   toolbarPosition: TToolbarPosition | null;
 };
@@ -69,9 +77,15 @@ type TUiActions = {
   setLegendOpen: (open: boolean) => void;
   setToolsOpen: (open: boolean) => void;
   setSummaryOpen: (open: boolean) => void;
+  setTechField: (field: number | null) => void;
   setTheme: (theme: TTheme) => void;
   setMapStyle: (mapStyle: TMapStyleId) => void;
+  setLocale: (locale: TLocale) => void;
 };
+
+function browserLocale(): TLocale {
+  return typeof navigator === 'undefined' ? 'en' : detectLocale(navigator.languages ?? []);
+}
 
 export const useUiStore = create<TUiState & TUiActions>()(
   persist(
@@ -89,13 +103,19 @@ export const useUiStore = create<TUiState & TUiActions>()(
       toolsOpen: false,
       theme: 'dark',
       mapStyle: 'antique',
+      locale: browserLocale(),
+      chosenLocale: null,
       summaryOpen: false,
+      techField: null,
       toolbarPosition: null,
       setTheme(theme) {
         set({ theme });
       },
       setMapStyle(mapStyle) {
         set({ mapStyle });
+      },
+      setLocale(locale) {
+        set({ locale, chosenLocale: locale });
       },
       setConfigOpen(configOpen) {
         set({ configOpen });
@@ -140,6 +160,9 @@ export const useUiStore = create<TUiState & TUiActions>()(
       setSummaryOpen(summaryOpen) {
         set({ summaryOpen });
       },
+      setTechField(techField) {
+        set({ techField });
+      },
     }),
     {
       name: 'ui-state',
@@ -151,6 +174,7 @@ export const useUiStore = create<TUiState & TUiActions>()(
         summaryOpen: state.summaryOpen,
         theme: state.theme,
         mapStyle: state.mapStyle,
+        chosenLocale: state.chosenLocale,
         toolbarPosition: state.toolbarPosition,
       }),
       version: 3,
@@ -174,6 +198,8 @@ export const useUiStore = create<TUiState & TUiActions>()(
           theme: stored?.theme === 'parchment' ? 'parchment' : 'dark',
           // Anyone with saved state from before this setting keeps the look they know
           mapStyle: !stored || stored.mapStyle === 'antique' ? 'antique' : 'modern',
+          chosenLocale: isLocale(stored?.chosenLocale) ? stored.chosenLocale : null,
+          locale: isLocale(stored?.chosenLocale) ? stored.chosenLocale : current.locale,
           toolbarPosition: validPosition,
         };
       },

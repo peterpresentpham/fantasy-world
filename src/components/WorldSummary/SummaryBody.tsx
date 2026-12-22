@@ -1,7 +1,9 @@
 'use client';
 
+import { toMapRiverName } from 'src/services/rendering/canvas/text';
 import { getNationColor } from 'src/services/utils';
 import { formatCount, TWorldSummary } from 'src/services/utils/worldSummary';
+import useI18n from 'src/hooks/useI18n';
 
 type TProps = {
   summary: TWorldSummary;
@@ -10,26 +12,28 @@ type TProps = {
 
 /** The facts and the nation list of a world summary, shared by the desktop card and the phone sheet. */
 export default function SummaryBody({ summary, onPickNation }: TProps) {
+  const { locale, t } = useI18n();
   return (
     <div className="min-h-0 space-y-2 text-xs">
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-0.5">
-        <dt className="text-muted-foreground">Nations</dt>
+        <dt className="text-muted-foreground">{t.summary.nations}</dt>
         <dd>{summary.nationCount}</dd>
-        <dt className="text-muted-foreground">Peoples</dt>
+        <dt className="text-muted-foreground">{t.summary.peoples}</dt>
         <dd>{summary.ethnicCount}</dd>
-        <dt className="text-muted-foreground">Population</dt>
-        <dd>{formatCount(summary.population)}</dd>
-        <dt className="text-muted-foreground">Land</dt>
+        <dt className="text-muted-foreground">{t.summary.population}</dt>
+        <dd>{formatCount(summary.population, locale)}</dd>
+        <dt className="text-muted-foreground">{t.summary.land}</dt>
         <dd>{summary.landPercent}%</dd>
-        <dt className="text-muted-foreground">Rivers</dt>
+        <dt className="text-muted-foreground">{t.summary.rivers}</dt>
         <dd>{summary.riverCount}</dd>
       </dl>
       {summary.longestRiver && (
         <p className="text-muted-foreground">
-          Longest river: <span className="text-foreground">{summary.longestRiver.name}</span>
+          {t.summary.longestRiver}{' '}
+          <span className="text-foreground">{toMapRiverName(summary.longestRiver.name, t)}</span>
         </p>
       )}
-      <ul aria-label="Nations by population" className="space-y-0.5">
+      <ul aria-label={t.summary.byPopulation} className="space-y-0.5">
         {summary.nations.map((nation) => (
           <li key={nation.id}>
             <button
@@ -44,7 +48,7 @@ export default function SummaryBody({ summary, onPickNation }: TProps) {
               />
               <span className="truncate">{nation.name}</span>
               <span className="text-muted-foreground ml-auto">
-                {formatCount(nation.population)}
+                {formatCount(nation.population, locale)}
               </span>
             </button>
           </li>

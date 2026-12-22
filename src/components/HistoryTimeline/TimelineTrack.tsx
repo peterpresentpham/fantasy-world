@@ -1,7 +1,9 @@
 'use client';
 
 import { HISTORY_EVENT_COLORS, PRESENT_YEAR } from 'src/configs/map/lore';
+import { fill } from 'src/services/utils/i18n';
 import { THistoryEvent } from 'src/types/lore';
+import useI18n from 'src/hooks/useI18n';
 
 type TProps = {
   events: THistoryEvent[];
@@ -12,12 +14,13 @@ type TProps = {
 
 /** A slider over all years, with a mark where something happened. */
 export default function TimelineTrack({ events, year, step, onChange }: TProps) {
+  const { t } = useI18n();
   return (
     <div className="relative min-w-0 flex-1">
       <input
         type="range"
-        aria-label="Year"
-        aria-valuetext={`Year ${year}`}
+        aria-label={t.timeline.yearLabel}
+        aria-valuetext={fill(t.timeline.year, { year })}
         min={0}
         max={PRESENT_YEAR}
         step={step}

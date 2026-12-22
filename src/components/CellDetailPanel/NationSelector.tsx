@@ -10,6 +10,7 @@ import {
 } from 'src/components/ui/select';
 import { TNation } from 'src/types/global';
 import { getNationColor } from 'src/services/utils';
+import useI18n from 'src/hooks/useI18n';
 
 type TProps = {
   nations: TNation[];
@@ -18,6 +19,7 @@ type TProps = {
 };
 
 export default function NationSelector({ nations, selectedId, onSelect }: TProps) {
+  const { t } = useI18n();
   const sorted = useMemo(() => [...nations].sort((a, b) => a.id - b.id), [nations]);
 
   return (
@@ -26,8 +28,8 @@ export default function NationSelector({ nations, selectedId, onSelect }: TProps
         value={selectedId?.toString() ?? ''}
         onValueChange={(value) => onSelect(Number(value))}
       >
-        <SelectTrigger className="h-7 text-xs" aria-label="Switch nation">
-          <SelectValue placeholder="Switch&hellip;" />
+        <SelectTrigger className="h-7 text-xs" aria-label={t.detail.switchNation}>
+          <SelectValue placeholder={t.detail.switch} />
         </SelectTrigger>
         <SelectContent>
           {sorted.map((n) => (

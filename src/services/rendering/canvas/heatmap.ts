@@ -2,6 +2,7 @@ import { BIOME_CONFIG, LANDFORM_CONFIG } from 'src/configs/map/landform-biome';
 import { TCell } from 'src/types/global';
 import { TRgbColor, clamp01, hexToRgb, interpolateColor, toRgbString } from './shared';
 
+/** Colour of a cell in the population view, from pale (few people) to dark blue (many). */
 export function getPopulationColor(
   population: number,
   minPopulation: number,
@@ -11,7 +12,11 @@ export function getPopulationColor(
   const dark: TRgbColor = { r: 8, g: 48, b: 107 };
 
   if (maxPopulation <= minPopulation) return toRgbString(light);
-  const normalized = clamp01((population - minPopulation) / (maxPopulation - minPopulation));
+  // Logarithmic: a city holds a hundred times the people of the farmland around it, and a linear
+  // scale would leave all the countryside the same pale blue
+  const normalized = clamp01(
+    Math.log1p(Math.max(0, population - minPopulation)) / Math.log1p(maxPopulation - minPopulation)
+  );
   return interpolateColor(light, dark, normalized);
 }
 

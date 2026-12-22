@@ -26,6 +26,17 @@ export function distanceToSegment(x: number, y: number, line: TLine): number {
   return Math.sqrt((x - projectionX) ** 2 + (y - projectionY) ** 2);
 }
 
+/** Area of a simple polygon (shoelace formula), in square units of its points. */
+export function polygonArea(points: TPoint[]): number {
+  let twice = 0;
+  for (let index = 0; index < points.length; index += 1) {
+    const [x1, y1] = points[index];
+    const [x2, y2] = points[(index + 1) % points.length];
+    twice += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(twice) / 2;
+}
+
 export function toPointKey(point: TPoint, options?: TPointKeyOptions) {
   const precision = options?.precision ?? 3;
   const separator = options?.separator ?? ':';
